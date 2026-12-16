@@ -184,23 +184,28 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
               </span>
               <span className="block text-[11px] text-[#6E6E73] mt-0.5">
                 {roundingMode === 'auto'
-                  ? audit.effectiveRounding === 'nearest_100'
-                    ? 'Auto: Nearest 100៛ (ThinhNam / ឆ្នោតខ្មែរ / ឆ្នោតVN)'
-                    : 'Auto: Exact Riel (Multi-Page Agent Summary)'
-                  : audit.effectiveRounding === 'nearest_100'
-                    ? 'Override: Nearest 100៛ (0–49 ↓ / 50–99 ↑)'
-                    : 'Override: Exact Riel (No Rounding)'}
+                  ? audit.effectiveRounding === 'floor_100'
+                    ? 'Auto: Floor 100៛ ↓ (ឆ្នោតVN · always round down)'
+                    : audit.effectiveRounding === 'nearest_100'
+                      ? 'Auto: Nearest 100៛ (ThinhNam / ឆ្នោតខ្មែរ)'
+                      : 'Auto: Exact Riel (Multi-Page Agent Summary)'
+                  : audit.effectiveRounding === 'floor_100'
+                    ? 'Override: Floor 100៛ ↓ (01–99 dropped to 00)'
+                    : audit.effectiveRounding === 'nearest_100'
+                      ? 'Override: Nearest 100៛ (0–49 ↓ / 50–99 ↑)'
+                      : 'Override: Exact Riel (No Rounding)'}
               </span>
             </div>
 
             <div
               role="radiogroup"
               aria-label="Rounding Mode"
-              className="grid grid-cols-3 sm:inline-flex items-center gap-2 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05] w-full sm:w-auto"
+              className="grid grid-cols-2 sm:inline-flex items-center gap-2 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05] w-full sm:w-auto"
             >
               {(
                 [
                   { id: 'auto', label: 'Auto' },
+                  { id: 'floor_100', label: 'Floor 100៛ ↓' },
                   { id: 'nearest_100', label: 'Nearest 100៛' },
                   { id: 'exact', label: 'Exact' },
                 ] as const
@@ -476,9 +481,11 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                 Layer 3 · Commission & Payout Math
               </h3>
               <p className="text-[11px] text-[#6E6E73] mt-0.5">
-                {audit.effectiveRounding === 'nearest_100'
-                  ? 'Nearest 100៛ rounding active'
-                  : 'Exact Riel calculation'}
+                {audit.effectiveRounding === 'floor_100'
+                  ? 'Floor 100៛ ↓ (always round down)'
+                  : audit.effectiveRounding === 'nearest_100'
+                    ? 'Nearest 100៛ rounding active'
+                    : 'Exact Riel calculation'}
               </p>
             </div>
             <span
@@ -515,13 +522,17 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   </div>
                   <div className="text-[10px] text-[#6E6E73] font-mono-tabular mt-0.5">
                     Printed: {formatRiel(item.printedResult)}
-                    {item.wasRounded ? ` · exact ${formatRiel(item.exactFromPrintedBase)}` : ''}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
                   <div className="text-[12px] font-mono-tabular font-semibold text-[#1D1D1F]">
                     {formatRiel(item.expectedFromPrintedBase)}
                   </div>
+                  {item.wasRounded && (
+                    <div className="text-[10px] font-mono-tabular text-[#86868B] mt-0.5">
+                      exact: {formatRiel(item.exactFromPrintedBase)}
+                    </div>
+                  )}
                   <div
                     className={`text-[10px] font-mono-tabular font-semibold mt-0.5 ${
                       item.passed ? 'text-emerald-700' : 'text-red-700'

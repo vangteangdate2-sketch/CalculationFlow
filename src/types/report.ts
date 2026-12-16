@@ -1,6 +1,6 @@
 export type ReportFormat = 'FORMAT_A' | 'FORMAT_B' | 'FORMAT_C';
 
-export type RoundingMode = 'auto' | 'nearest_100' | 'exact';
+export type RoundingMode = 'auto' | 'floor_100' | 'nearest_100' | 'exact';
 
 export interface ReportRow {
   id: string;
@@ -121,7 +121,7 @@ export interface LineItemAudit {
 export interface AuditSummary {
   allVerified: boolean;
   headlineDiffRiel: number;
-  effectiveRounding: 'nearest_100' | 'exact';
+  effectiveRounding: 'floor_100' | 'nearest_100' | 'exact';
   layer1: {
     applicable: boolean;
     mode: 'ROW_TOTALS' | 'SESSION_TOTALS' | 'NONE';

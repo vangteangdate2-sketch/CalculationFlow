@@ -364,6 +364,7 @@ export default function App() {
 
   const roundingOptions = [
     { id: 'auto', label: 'Auto' },
+    { id: 'floor_100', label: 'Floor 100៛ ↓' },
     { id: 'nearest_100', label: 'Nearest 100៛' },
     { id: 'exact', label: 'Exact' },
   ] as const;
@@ -462,7 +463,7 @@ export default function App() {
           <div
             role="radiogroup"
             aria-label="Rounding Mode"
-            className="grid grid-cols-3 gap-2 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05]"
+            className="grid grid-cols-2 gap-2 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05]"
           >
             {roundingOptions.map((opt) => {
               const active = roundingMode === opt.id;
