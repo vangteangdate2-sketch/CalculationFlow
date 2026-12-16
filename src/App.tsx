@@ -14,6 +14,7 @@ import type {
   PrintedSummary,
   ReportRates,
   ReportRow,
+  RoundingMode,
   SessionTotal,
 } from './types/report.ts';
 import { computeAudit } from './utils/auditEngine.ts';
@@ -28,6 +29,7 @@ export default function App() {
   const [extractError, setExtractError] = useState<string | null>(null);
 
   const [report, setReport] = useState<ExtractedReport | null>(null);
+  const [roundingMode, setRoundingMode] = useState<RoundingMode>('auto');
   const [activeRates, setActiveRates] = useState<ReportRates>({
     rate2dPercent: 90,
     rate3dPercent: 85,
@@ -39,8 +41,8 @@ export default function App() {
 
   const audit = useMemo(() => {
     if (!report) return null;
-    return computeAudit(report, activeRates);
-  }, [report, activeRates]);
+    return computeAudit(report, activeRates, roundingMode);
+  }, [report, activeRates, roundingMode]);
 
   const loadSample = (sample: ExtractedReport) => {
     const cloned = cloneReport(sample);
@@ -463,6 +465,8 @@ export default function App() {
                 report={report}
                 audit={audit}
                 activeRates={activeRates}
+                roundingMode={roundingMode}
+                onRoundingModeChange={setRoundingMode}
                 onRateChange={(key, value) =>
                   setActiveRates((prev) => ({ ...prev, [key]: value }))
                 }

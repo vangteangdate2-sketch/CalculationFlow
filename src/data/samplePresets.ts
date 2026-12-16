@@ -74,14 +74,14 @@ export const SAMPLE_FORMAT_B: ExtractedReport = {
   reportDate: '16/12/2026',
   pageCount: 1,
   rows: [
-    { id: 'fb-1', rowNumber: '1', code: 'TN-01', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 240000, sales3d: 80000, win2d: 3000, win3d: 0 },
-    { id: 'fb-2', rowNumber: '2', code: 'TN-02', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 160000, sales3d: 40000, win2d: 0, win3d: 0 },
-    { id: 'fb-3', rowNumber: '3', code: 'TN-03', sessionOrGroup: '01:15', timeSlot: '01:15', sales2d: 520000, sales3d: 150000, win2d: 6000, win3d: 1000 },
-    { id: 'fb-4', rowNumber: '4', code: 'TN-04', sessionOrGroup: '01:15', timeSlot: '01:15', sales2d: 380000, sales3d: 130000, win2d: 2500, win3d: 0 },
-    { id: 'fb-5', rowNumber: '5', code: 'TN-05', sessionOrGroup: '02:35', timeSlot: '02:35', sales2d: 450000, sales3d: 120000, win2d: 0, win3d: 500 },
-    { id: 'fb-6', rowNumber: '6', code: 'TN-06', sessionOrGroup: '02:35', timeSlot: '02:35', sales2d: 250000, sales3d: 80000, win2d: 4500, win3d: 0 },
-    { id: 'fb-7', rowNumber: '7', code: 'TN-07', sessionOrGroup: '04:30', timeSlot: '04:30', sales2d: 680000, sales3d: 220000, win2d: 8000, win3d: 1500 },
-    { id: 'fb-8', rowNumber: '8', code: 'TN-08', sessionOrGroup: '06:30', timeSlot: '06:30', sales2d: 820000, sales3d: 180000, win2d: 4000, win3d: 0 },
+    { id: 'fb-1', rowNumber: '1', code: 'TN-01', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 240000, sales3d: 185100, win2d: 3000, win3d: 0 },
+    { id: 'fb-2', rowNumber: '2', code: 'TN-02', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 160000, sales3d: 140000, win2d: 0, win3d: 0 },
+    { id: 'fb-3', rowNumber: '3', code: 'TN-03', sessionOrGroup: '01:15', timeSlot: '01:15', sales2d: 520000, sales3d: 250000, win2d: 6000, win3d: 1000 },
+    { id: 'fb-4', rowNumber: '4', code: 'TN-04', sessionOrGroup: '01:15', timeSlot: '01:15', sales2d: 380000, sales3d: 230000, win2d: 2500, win3d: 0 },
+    { id: 'fb-5', rowNumber: '5', code: 'TN-05', sessionOrGroup: '02:35', timeSlot: '02:35', sales2d: 450000, sales3d: 220000, win2d: 0, win3d: 500 },
+    { id: 'fb-6', rowNumber: '6', code: 'TN-06', sessionOrGroup: '02:35', timeSlot: '02:35', sales2d: 250000, sales3d: 180000, win2d: 4500, win3d: 0 },
+    { id: 'fb-7', rowNumber: '7', code: 'TN-07', sessionOrGroup: '04:30', timeSlot: '04:30', sales2d: 680000, sales3d: 320000, win2d: 8000, win3d: 1500 },
+    { id: 'fb-8', rowNumber: '8', code: 'TN-08', sessionOrGroup: '06:30', timeSlot: '06:30', sales2d: 820000, sales3d: 240000, win2d: 4000, win3d: 0 },
   ],
   sessionTotals: [],
   extractedRates: {
@@ -93,26 +93,27 @@ export const SAMPLE_FORMAT_B: ExtractedReport = {
   printedSummary: {
     grandTotals: {
       sales2d: 3500000,
-      sales3d: 1000000,
+      sales3d: 1765100,
       win2d: 28000,
       win3d: 3000,
     },
-    // 3,500,000 * 90% = 3,150,000; 1,000,000 * 85% = 850,000
+    // 3,500,000 * 90% = 3,150,000
+    // 1,765,100 * 85% = 1,500,335 -> nearest 100៛ rounds down to 1,500,300
     // 28,000 * 90 = 2,520,000; 3,000 * 800 = 2,400,000
     net2dSales: 3150000,
-    net3dSales: 850000,
+    net3dSales: 1500300,
     payout2d: 2520000,
     payout3d: 2400000,
-    totalNetSales: 4000000,
+    totalNetSales: 4650300,
     totalPayout: 4920000,
-    grossBalance: -920000,
+    grossBalance: -269700,
     oldBalance: 0,
     errorAdjustment: 0,
-    finalBalance: -920000,
+    finalBalance: -269700,
   },
   extractionNotes: [
     'Detected ThinhNam time-grouped layout (វេលា slots: 10:35, 01:15, 02:35, 04:30, 06:30).',
-    'Parsed red win cells using period thousand separators (e.g. 6.000៛ = 6,000).',
+    'Applies nearest-100៛ rounding on 3D net sales (1,765,100 × 85% = 1,500,335 → 1,500,300៛).',
   ],
 };
 

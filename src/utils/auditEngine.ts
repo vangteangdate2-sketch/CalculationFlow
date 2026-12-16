@@ -3,16 +3,36 @@ import type {
   ColumnComparison,
   ExtractedReport,
   LineItemAudit,
+  ReportFormat,
   ReportRates,
+  RoundingMode,
   RowAuditResult,
   SessionAuditResult,
 } from '../types/report.ts';
 
+export function resolveEffectiveRounding(
+  mode: RoundingMode,
+  format: ReportFormat
+): 'nearest_100' | 'exact' {
+  if (mode === 'nearest_100') return 'nearest_100';
+  if (mode === 'exact') return 'exact';
+  // Auto (By Template): ThinhNam (FORMAT_B) & Chhnot VN (FORMAT_C) round to nearest 100៛;
+  // Multi-Page Agent Summary (FORMAT_A) keeps exact Riel figures.
+  return format === 'FORMAT_B' || format === 'FORMAT_C' ? 'nearest_100' : 'exact';
+}
+
+export function roundNearest100(value: number): number {
+  return Math.round(value / 100) * 100;
+}
+
 export function computeAudit(
   report: ExtractedReport,
-  activeRates: ReportRates
+  activeRates: ReportRates,
+  roundingMode: RoundingMode = 'auto'
 ): AuditSummary {
   const { format, rows, sessionTotals, printedSummary } = report;
+  const effectiveRounding = resolveEffectiveRounding(roundingMode, format);
+  const useNearest100 = effectiveRounding === 'nearest_100';
 
   // ---------------------------------------------------------------------------
   // LAYER 1: Row-level (Format C) & Session-level (Format A) Audit
@@ -208,33 +228,46 @@ export function computeAudit(
   const layer2Passed = columns.every((c) => c.passed);
 
   // ---------------------------------------------------------------------------
-  // LAYER 3: Commission & Payout Math
+  // LAYER 3: Commission & Payout Math (with format-specific Nearest-100៛ support)
   // ---------------------------------------------------------------------------
-  const expectedNet2dFromPrinted = Math.round(
+  const applyRounding = (exactVal: number): number =>
+    useNearest100 ? roundNearest100(exactVal) : exactVal;
+
+  const exactNet2dFromPrinted = Math.round(
     printedSummary.grandTotals.sales2d * (activeRates.rate2dPercent / 100)
   );
-  const expectedNet3dFromPrinted = Math.round(
+  const exactNet3dFromPrinted = Math.round(
     printedSummary.grandTotals.sales3d * (activeRates.rate3dPercent / 100)
   );
-  const expectedPayout2dFromPrinted = Math.round(
+  const exactPayout2dFromPrinted = Math.round(
     printedSummary.grandTotals.win2d * activeRates.mult2dWin
   );
-  const expectedPayout3dFromPrinted = Math.round(
+  const exactPayout3dFromPrinted = Math.round(
     printedSummary.grandTotals.win3d * activeRates.mult3dWin
   );
 
-  const expectedNet2dFromComputed = Math.round(
+  const expectedNet2dFromPrinted = applyRounding(exactNet2dFromPrinted);
+  const expectedNet3dFromPrinted = applyRounding(exactNet3dFromPrinted);
+  const expectedPayout2dFromPrinted = applyRounding(exactPayout2dFromPrinted);
+  const expectedPayout3dFromPrinted = applyRounding(exactPayout3dFromPrinted);
+
+  const exactNet2dFromComputed = Math.round(
     computedTotals.sales2d * (activeRates.rate2dPercent / 100)
   );
-  const expectedNet3dFromComputed = Math.round(
+  const exactNet3dFromComputed = Math.round(
     computedTotals.sales3d * (activeRates.rate3dPercent / 100)
   );
-  const expectedPayout2dFromComputed = Math.round(
+  const exactPayout2dFromComputed = Math.round(
     computedTotals.win2d * activeRates.mult2dWin
   );
-  const expectedPayout3dFromComputed = Math.round(
+  const exactPayout3dFromComputed = Math.round(
     computedTotals.win3d * activeRates.mult3dWin
   );
+
+  const expectedNet2dFromComputed = applyRounding(exactNet2dFromComputed);
+  const expectedNet3dFromComputed = applyRounding(exactNet3dFromComputed);
+  const expectedPayout2dFromComputed = applyRounding(exactPayout2dFromComputed);
+  const expectedPayout3dFromComputed = applyRounding(exactPayout3dFromComputed);
 
   const items: LineItemAudit[] = [
     {
@@ -242,8 +275,11 @@ export function computeAudit(
       label: 'Net 2D Sales',
       baseAmount: printedSummary.grandTotals.sales2d,
       rateLabel: `${activeRates.rate2dPercent}%`,
+      exactFromPrintedBase: exactNet2dFromPrinted,
       expectedFromPrintedBase: expectedNet2dFromPrinted,
+      exactFromComputedBase: exactNet2dFromComputed,
       expectedFromComputedBase: expectedNet2dFromComputed,
+      wasRounded: useNearest100 && expectedNet2dFromPrinted !== exactNet2dFromPrinted,
       printedResult: printedSummary.net2dSales,
       diffPrintedMath: printedSummary.net2dSales - expectedNet2dFromPrinted,
       diffEndToEnd: printedSummary.net2dSales - expectedNet2dFromComputed,
@@ -254,8 +290,11 @@ export function computeAudit(
       label: 'Net 3D Sales',
       baseAmount: printedSummary.grandTotals.sales3d,
       rateLabel: `${activeRates.rate3dPercent}%`,
+      exactFromPrintedBase: exactNet3dFromPrinted,
       expectedFromPrintedBase: expectedNet3dFromPrinted,
+      exactFromComputedBase: exactNet3dFromComputed,
       expectedFromComputedBase: expectedNet3dFromComputed,
+      wasRounded: useNearest100 && expectedNet3dFromPrinted !== exactNet3dFromPrinted,
       printedResult: printedSummary.net3dSales,
       diffPrintedMath: printedSummary.net3dSales - expectedNet3dFromPrinted,
       diffEndToEnd: printedSummary.net3dSales - expectedNet3dFromComputed,
@@ -266,8 +305,11 @@ export function computeAudit(
       label: '2D Win Payout',
       baseAmount: printedSummary.grandTotals.win2d,
       rateLabel: `×${activeRates.mult2dWin}`,
+      exactFromPrintedBase: exactPayout2dFromPrinted,
       expectedFromPrintedBase: expectedPayout2dFromPrinted,
+      exactFromComputedBase: exactPayout2dFromComputed,
       expectedFromComputedBase: expectedPayout2dFromComputed,
+      wasRounded: useNearest100 && expectedPayout2dFromPrinted !== exactPayout2dFromPrinted,
       printedResult: printedSummary.payout2d,
       diffPrintedMath: printedSummary.payout2d - expectedPayout2dFromPrinted,
       diffEndToEnd: printedSummary.payout2d - expectedPayout2dFromComputed,
@@ -278,8 +320,11 @@ export function computeAudit(
       label: '3D Win Payout',
       baseAmount: printedSummary.grandTotals.win3d,
       rateLabel: `×${activeRates.mult3dWin}`,
+      exactFromPrintedBase: exactPayout3dFromPrinted,
       expectedFromPrintedBase: expectedPayout3dFromPrinted,
+      exactFromComputedBase: exactPayout3dFromComputed,
       expectedFromComputedBase: expectedPayout3dFromComputed,
+      wasRounded: useNearest100 && expectedPayout3dFromPrinted !== exactPayout3dFromPrinted,
       printedResult: printedSummary.payout3d,
       diffPrintedMath: printedSummary.payout3d - expectedPayout3dFromPrinted,
       diffEndToEnd: printedSummary.payout3d - expectedPayout3dFromComputed,
@@ -351,6 +396,7 @@ export function computeAudit(
   return {
     allVerified,
     headlineDiffRiel,
+    effectiveRounding,
     layer1: {
       applicable: layer1Applicable,
       mode: layer1Mode,

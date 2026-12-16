@@ -1,12 +1,19 @@
 import React from 'react';
 import { AlertTriangle, CheckCircle2, MinusCircle, RotateCcw } from 'lucide-react';
-import type { AuditSummary, ExtractedReport, ReportRates } from '../types/report.ts';
+import type {
+  AuditSummary,
+  ExtractedReport,
+  ReportRates,
+  RoundingMode,
+} from '../types/report.ts';
 import { formatRiel } from '../utils/numberParser.ts';
 
 interface AuditDashboardProps {
   report: ExtractedReport;
   audit: AuditSummary;
   activeRates: ReportRates;
+  roundingMode: RoundingMode;
+  onRoundingModeChange: (mode: RoundingMode) => void;
   onRateChange: (key: keyof ReportRates, value: number) => void;
   onResetRates: () => void;
 }
@@ -15,6 +22,8 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
   report,
   audit,
   activeRates,
+  roundingMode,
+  onRoundingModeChange,
   onRateChange,
   onResetRates,
 }) => {
@@ -173,6 +182,56 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                 className="mt-1 w-full text-sm font-semibold font-mono-tabular text-red-700 focus:outline-none"
               />
             </label>
+          </div>
+
+          {/* Rounding Mode Selector */}
+          <div className="mt-4 pt-4 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <span className="block text-xs font-semibold text-slate-700">
+                Rounding Mode
+              </span>
+              <span className="block text-xs text-slate-500 mt-0.5">
+                {roundingMode === 'auto'
+                  ? audit.effectiveRounding === 'nearest_100'
+                    ? 'Auto active rule: Nearest 100៛ (ThinhNam / ឆ្នោតVN)'
+                    : 'Auto active rule: Exact Riel (Multi-Page Agent Summary)'
+                  : audit.effectiveRounding === 'nearest_100'
+                    ? 'Manual override: Nearest 100៛ (0–49 ↓ / 50–99 ↑)'
+                    : 'Manual override: Exact Riel (No Rounding)'}
+              </span>
+            </div>
+
+            <div
+              role="radiogroup"
+              aria-label="Rounding Mode"
+              className="inline-flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 bg-slate-200/70 rounded-lg border border-slate-200 self-start lg:self-auto"
+            >
+              {(
+                [
+                  { id: 'auto', label: 'Auto (By Template)' },
+                  { id: 'nearest_100', label: 'Nearest 100៛ (0–49 ↓ / 50–99 ↑)' },
+                  { id: 'exact', label: 'Exact (No Rounding)' },
+                ] as const
+              ).map((opt) => {
+                const active = roundingMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    onClick={() => onRoundingModeChange(opt.id)}
+                    className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      active
+                        ? 'bg-white text-slate-900 shadow-xs'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </div>
@@ -377,7 +436,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                 Layer 3 · Commission & Payout Math
               </h3>
               <p className="text-xs text-slate-500 mt-0.5">
-                Verifies Sales × Commission % and Win × Multiplier line items
+                Sales × % and Win × Multiplier ({audit.effectiveRounding === 'nearest_100' ? 'Nearest 100៛ rounding' : 'Exact Riel'})
               </p>
             </div>
             <span
@@ -418,7 +477,12 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       {item.rateLabel}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-900">
-                      {formatRiel(item.expectedFromPrintedBase)}
+                      <div>{formatRiel(item.expectedFromPrintedBase)}</div>
+                      {item.wasRounded && (
+                        <div className="text-[11px] font-normal text-slate-500 mt-0.5">
+                          exact: {formatRiel(item.exactFromPrintedBase)}
+                        </div>
+                      )}
                     </td>
                     <td className="px-3 py-2.5 text-right font-mono-tabular text-slate-700">
                       {formatRiel(item.printedResult)}
