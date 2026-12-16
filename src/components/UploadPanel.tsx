@@ -83,14 +83,14 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
   };
 
   return (
-    <section className="bg-white border border-slate-200 rounded-lg">
-      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+    <section className="bg-white border border-black/[0.07] rounded-xl">
+      <div className="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            Report Screenshots
+          <h2 className="text-[12px] font-semibold text-[#1D1D1F]">
+            Screenshots
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Upload 1 to 10 sequential PNG or JPG pages for automatic template detection
+          <p className="text-[11px] text-[#6E6E73] mt-0.5">
+            1 to 10 PNG or JPG pages
           </p>
         </div>
         {images.length > 0 && (
@@ -98,14 +98,14 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
             type="button"
             onClick={onClearImages}
             disabled={isAnalyzing}
-            className="text-xs font-medium text-slate-600 hover:text-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
+            className="text-[11px] font-medium text-[#6E6E73] hover:text-red-600 transition-colors whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
           >
-            Clear queue
+            Clear
           </button>
         )}
       </div>
 
-      <div className="p-5 space-y-4">
+      <div className="p-4 space-y-3">
         {/* Dropzone */}
         <div
           onDragOver={(e) => {
@@ -128,11 +128,11 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
             }
           }}
           className={`border border-dashed rounded-lg transition-colors cursor-pointer text-center ${
-            compact ? 'px-4 py-5' : 'px-6 py-8'
+            compact ? 'px-3 py-4' : 'px-5 py-6'
           } ${
             isDragging
-              ? 'border-slate-900 bg-slate-50'
-              : 'border-slate-300 hover:border-slate-500 hover:bg-slate-50/70'
+              ? 'border-[#1D1D1F] bg-[#F5F5F7]'
+              : 'border-black/[0.14] hover:border-black/30 hover:bg-[#F5F5F7]/60'
           }`}
         >
           <input
@@ -146,39 +146,39 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
               e.target.value = '';
             }}
           />
-          <div className="mx-auto w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-700 mb-3">
-            <Upload className="w-5 h-5" />
+          <div className="mx-auto w-8 h-8 rounded-lg bg-[#F5F5F7] border border-black/[0.06] flex items-center justify-center text-[#1D1D1F] mb-2">
+            <Upload className="w-4 h-4" />
           </div>
-          <p className="text-sm font-medium text-slate-900">
-            Drop PNG or JPG report screenshots here, or browse files
+          <p className="text-[12px] font-medium text-[#1D1D1F]">
+            Drop PNG or JPG files here, or browse
           </p>
-          <p className="text-xs text-slate-500 mt-1">
-            Supports multi-page Format A agent summaries, Format B (ThinhNam), and Format C (ឆ្នោតVN)
+          <p className="text-[11px] text-[#6E6E73] mt-0.5">
+            Auto-detects Format A, ThinhNam / ឆ្នោតខ្មែរ, and ឆ្នោតVN
           </p>
         </div>
 
         {/* Uploaded queue */}
         {images.length > 0 && (
-          <div className="space-y-2">
-            <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-[11px] text-[#6E6E73]">
               <span>
-                Queued pages ({images.length}) · Ordered top to bottom
+                {images.length} {images.length === 1 ? 'page' : 'pages'} queued
               </span>
               <span className="font-mono-tabular">
                 {(images.reduce((acc, i) => acc + i.sizeBytes, 0) / (1024 * 1024)).toFixed(2)} MB
               </span>
             </div>
-            <div className="divide-y divide-slate-200 border border-slate-200 rounded-lg overflow-hidden">
+            <div className="divide-y divide-black/[0.05] border border-black/[0.07] rounded-lg overflow-hidden">
               {images.map((img, index) => (
                 <div
                   key={img.id}
-                  className="flex items-center justify-between gap-3 px-3 py-2.5 bg-white hover:bg-slate-50 transition-colors"
+                  className="flex items-center justify-between gap-2.5 px-2.5 py-2 bg-white hover:bg-[#F5F5F7]/60 transition-colors"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-2.5 min-w-0">
                     <button
                       type="button"
                       onClick={() => setLightboxImage(img)}
-                      className="relative w-12 h-12 rounded border border-slate-200 overflow-hidden bg-slate-100 shrink-0 group cursor-pointer"
+                      className="relative w-9 h-9 rounded border border-black/[0.08] overflow-hidden bg-[#F5F5F7] shrink-0 group cursor-pointer"
                       title="Inspect screenshot"
                     >
                       <img
@@ -186,63 +186,63 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
                         alt={img.name}
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
-                        <ZoomIn className="w-4 h-4" />
+                      <span className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white">
+                        <ZoomIn className="w-3.5 h-3.5" />
                       </span>
                     </button>
                     <div className="min-w-0">
-                      <div className="flex items-center gap-2 text-xs font-medium text-slate-900">
-                        <span className="font-mono-tabular text-slate-500">
-                          Page {index + 1}
+                      <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#1D1D1F]">
+                        <span className="font-mono-tabular text-[#6E6E73]">
+                          P{index + 1}
                         </span>
-                        <span aria-hidden="true" className="text-slate-300">·</span>
+                        <span aria-hidden="true" className="text-black/20">·</span>
                         <span className="truncate">{img.name}</span>
                       </div>
-                      <p className="text-xs text-slate-500 font-mono-tabular mt-0.5">
+                      <p className="text-[10px] text-[#86868B] font-mono-tabular">
                         {Math.round(img.sizeBytes / 1024)} KB
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-0.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setLightboxImage(img)}
-                      className="p-2 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 transition-colors cursor-pointer"
+                      className="p-1.5 text-[#6E6E73] hover:text-[#1D1D1F] rounded hover:bg-[#F5F5F7] transition-colors cursor-pointer"
                       title="Zoom screenshot"
                       aria-label={`Zoom ${img.name}`}
                     >
-                      <FileImage className="w-4 h-4" />
+                      <FileImage className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       disabled={index === 0 || isAnalyzing}
                       onClick={() => onMoveImage(img.id, 'up')}
-                      className="p-2 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer"
+                      className="p-1.5 text-[#6E6E73] hover:text-[#1D1D1F] rounded hover:bg-[#F5F5F7] disabled:opacity-30 transition-colors cursor-pointer"
                       title="Move page earlier"
                       aria-label="Move page up"
                     >
-                      <ArrowUp className="w-4 h-4" />
+                      <ArrowUp className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       disabled={index === images.length - 1 || isAnalyzing}
                       onClick={() => onMoveImage(img.id, 'down')}
-                      className="p-2 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 disabled:opacity-30 transition-colors cursor-pointer"
+                      className="p-1.5 text-[#6E6E73] hover:text-[#1D1D1F] rounded hover:bg-[#F5F5F7] disabled:opacity-30 transition-colors cursor-pointer"
                       title="Move page later"
                       aria-label="Move page down"
                     >
-                      <ArrowDown className="w-4 h-4" />
+                      <ArrowDown className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       disabled={isAnalyzing}
                       onClick={() => onRemoveImage(img.id)}
-                      className="p-2 text-slate-500 hover:text-red-600 rounded hover:bg-red-50 disabled:opacity-30 transition-colors cursor-pointer"
+                      className="p-1.5 text-[#6E6E73] hover:text-red-600 rounded hover:bg-red-50 disabled:opacity-30 transition-colors cursor-pointer"
                       title="Remove screenshot"
                       aria-label={`Remove ${img.name}`}
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -252,27 +252,27 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
         )}
 
         {error && (
-          <div className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-xs text-red-800 leading-relaxed">
+          <div className="p-3 rounded-lg bg-red-50/80 border border-red-200/70 text-[11px] text-red-800 leading-relaxed">
             {error}
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-3 pt-1">
+        <div className="flex items-center justify-end pt-0.5">
           <button
             type="button"
             disabled={images.length === 0 || isAnalyzing}
             onClick={onAnalyze}
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-slate-900 rounded-lg hover:bg-slate-800 disabled:bg-slate-300 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 text-[12px] font-medium text-white bg-[#1D1D1F] rounded-lg hover:bg-[#333336] disabled:bg-black/15 disabled:text-black/40 disabled:cursor-not-allowed transition-colors whitespace-nowrap shrink-0 cursor-pointer"
           >
             {isAnalyzing ? (
               <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                Extracting & Verifying ({images.length} {images.length === 1 ? 'page' : 'pages'})...
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                Extracting ({images.length} {images.length === 1 ? 'page' : 'pages'})...
               </>
             ) : (
               <>
-                <ScanSearch className="w-4 h-4" />
-                Extract & Verify Report
+                <ScanSearch className="w-3.5 h-3.5" />
+                Verify Report
               </>
             )}
           </button>
@@ -282,31 +282,31 @@ export const UploadPanel: React.FC<UploadPanelProps> = ({
       {/* Lightbox Screenshot Zoom */}
       {lightboxImage && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
           onClick={() => setLightboxImage(null)}
         >
           <div
-            className="relative max-w-5xl w-full max-h-[90vh] bg-white rounded-lg border border-slate-200 overflow-hidden flex flex-col"
+            className="relative max-w-5xl w-full max-h-[90vh] bg-white rounded-xl border border-black/[0.08] overflow-hidden flex flex-col"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-4 bg-white">
-              <div className="text-sm font-medium text-slate-900 truncate">
+            <div className="px-4 py-2.5 border-b border-black/[0.06] flex items-center justify-between gap-4 bg-white">
+              <div className="text-[12px] font-medium text-[#1D1D1F] truncate">
                 {lightboxImage.name}
               </div>
               <button
                 type="button"
                 onClick={() => setLightboxImage(null)}
-                className="p-1.5 text-slate-500 hover:text-slate-900 rounded hover:bg-slate-100 cursor-pointer"
+                className="p-1 text-[#6E6E73] hover:text-[#1D1D1F] rounded hover:bg-[#F5F5F7] cursor-pointer"
                 aria-label="Close preview"
               >
-                <X className="w-5 h-5" />
+                <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="overflow-auto bg-slate-100 p-4 flex items-center justify-center">
+            <div className="overflow-auto bg-[#F5F5F7] p-4 flex items-center justify-center">
               <img
                 src={lightboxImage.previewUrl}
                 alt={lightboxImage.name}
-                className="max-w-full h-auto rounded border border-slate-200"
+                className="max-w-full h-auto rounded border border-black/[0.08]"
               />
             </div>
           </div>

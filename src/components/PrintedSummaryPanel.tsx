@@ -22,7 +22,6 @@ interface InlineAmountProps {
   value: number;
   isRed?: boolean;
   mismatch?: boolean;
-  onDark?: boolean;
   onCommit: (next: number) => void;
   label: string;
 }
@@ -31,7 +30,6 @@ const InlineSummaryAmount: React.FC<InlineAmountProps> = ({
   value,
   isRed = false,
   mismatch = false,
-  onDark = false,
   onCommit,
   label,
 }) => {
@@ -58,7 +56,7 @@ const InlineSummaryAmount: React.FC<InlineAmountProps> = ({
             setEditing(false);
           }
         }}
-        className="w-32 px-2 py-1 text-right text-xs font-mono-tabular border border-slate-900 rounded bg-white text-slate-900 focus:outline-none"
+        className="w-28 px-2 py-0.5 text-right text-[11px] font-mono-tabular border border-[#1D1D1F] rounded bg-white text-[#1D1D1F] focus:outline-none"
       />
     );
   }
@@ -71,16 +69,12 @@ const InlineSummaryAmount: React.FC<InlineAmountProps> = ({
         setEditing(true);
       }}
       title="Click to correct extracted printed summary figure"
-      className={`px-2 py-1 rounded text-xs font-mono-tabular font-semibold cursor-text transition-colors ${
-        onDark
-          ? mismatch
-            ? 'bg-red-600 text-white ring-1 ring-red-400 hover:bg-red-500'
-            : 'text-white hover:bg-slate-800'
-          : mismatch
-            ? 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100'
-            : isRed
-              ? 'text-red-700 hover:bg-slate-100'
-              : 'text-slate-900 hover:bg-slate-100'
+      className={`px-1.5 py-0.5 rounded text-[11px] font-mono-tabular font-semibold cursor-text transition-colors ${
+        mismatch
+          ? 'bg-red-50 text-red-700 ring-1 ring-red-200 hover:bg-red-100'
+          : isRed
+            ? 'text-red-700 hover:bg-[#F5F5F7]'
+            : 'text-[#1D1D1F] hover:bg-[#F5F5F7]'
       }`}
     >
       {formatRiel(value)}
@@ -98,36 +92,36 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
   const { printedSummary, format } = report;
 
   return (
-    <section className="bg-white border border-slate-200 rounded-lg overflow-hidden">
-      <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
+    <section className="bg-white border border-black/[0.07] rounded-xl overflow-hidden">
+      <div className="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-4">
         <div>
-          <h2 className="text-sm font-semibold text-slate-900">
-            Printed Bottom Summary Block (Editable)
+          <h2 className="text-[12px] font-semibold text-[#1D1D1F]">
+            Printed Summary Block
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Mirrors the bottom settlement table on the screenshot — click any printed value to fix an OCR misread
+          <p className="text-[11px] text-[#6E6E73] mt-0.5">
+            Click any printed value to fix an OCR misread
           </p>
         </div>
       </div>
 
       {format === 'FORMAT_A' ? (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs">
+          <table className="w-full text-[11px]">
             <thead>
-              <tr className="bg-slate-50 text-slate-500 border-b border-slate-200">
-                <th className="text-left font-medium px-4 py-2.5">Summary Row</th>
-                <th className="text-right font-medium px-3 py-2.5">2D Sales</th>
-                <th className="text-right font-medium px-3 py-2.5">3D Sales</th>
-                <th className="text-right font-medium px-3 py-2.5 text-red-700">2D Win</th>
-                <th className="text-right font-medium px-4 py-2.5 text-red-700">3D Win</th>
+              <tr className="bg-[#F5F5F7]/70 text-[#6E6E73] text-[10px] border-b border-black/[0.06]">
+                <th className="text-left font-medium px-3.5 py-2">Summary Row</th>
+                <th className="text-right font-medium px-2.5 py-2">2D Sales</th>
+                <th className="text-right font-medium px-2.5 py-2">3D Sales</th>
+                <th className="text-right font-medium px-2.5 py-2 text-red-700">2D Win</th>
+                <th className="text-right font-medium px-3.5 py-2 text-red-700">3D Win</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-black/[0.05]">
               <tr>
-                <td className="px-4 py-2.5 font-semibold text-slate-800">
-                  ប្រាក់សរុប (Printed Grand Totals)
+                <td className="px-3.5 py-2 font-medium text-[#1D1D1F]">
+                  ប្រាក់សរុប (Grand Totals)
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 2D Sales Grand Total"
                     value={printedSummary.grandTotals.sales2d}
@@ -135,7 +129,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdateGrandTotal('sales2d', v)}
                   />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 3D Sales Grand Total"
                     value={printedSummary.grandTotals.sales3d}
@@ -143,7 +137,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdateGrandTotal('sales3d', v)}
                   />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 2D Win Grand Total"
                     value={printedSummary.grandTotals.win2d}
@@ -152,7 +146,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdateGrandTotal('win2d', v)}
                   />
                 </td>
-                <td className="px-4 py-2 text-right">
+                <td className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 3D Win Grand Total"
                     value={printedSummary.grandTotals.win3d}
@@ -163,27 +157,27 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 </td>
               </tr>
 
-              <tr className="bg-slate-50/60 text-slate-600">
-                <td className="px-4 py-2 font-medium">Rates & Multipliers</td>
-                <td className="px-3 py-2 text-right font-mono-tabular">
+              <tr className="bg-[#F5F5F7]/50 text-[#6E6E73]">
+                <td className="px-3.5 py-1.5 font-medium">Rates & Multipliers</td>
+                <td className="px-2.5 py-1.5 text-right font-mono-tabular">
                   {activeRates.rate2dPercent.toFixed(2)}%
                 </td>
-                <td className="px-3 py-2 text-right font-mono-tabular">
+                <td className="px-2.5 py-1.5 text-right font-mono-tabular">
                   {activeRates.rate3dPercent.toFixed(2)}%
                 </td>
-                <td className="px-3 py-2 text-right font-mono-tabular text-red-700">
+                <td className="px-2.5 py-1.5 text-right font-mono-tabular text-red-700">
                   ×{activeRates.mult2dWin}
                 </td>
-                <td className="px-4 py-2 text-right font-mono-tabular text-red-700">
+                <td className="px-3.5 py-1.5 text-right font-mono-tabular text-red-700">
                   ×{activeRates.mult3dWin}
                 </td>
               </tr>
 
               <tr>
-                <td className="px-4 py-2.5 font-semibold text-slate-800">
+                <td className="px-3.5 py-2 font-medium text-[#1D1D1F]">
                   Calculated Net & Payouts
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Net 2D Sales"
                     value={printedSummary.net2dSales}
@@ -191,7 +185,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdatePrintedSummary({ net2dSales: v })}
                   />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Net 3D Sales"
                     value={printedSummary.net3dSales}
@@ -199,7 +193,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdatePrintedSummary({ net3dSales: v })}
                   />
                 </td>
-                <td className="px-3 py-2 text-right">
+                <td className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 2D Payout"
                     value={printedSummary.payout2d}
@@ -208,7 +202,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdatePrintedSummary({ payout2d: Math.abs(v) })}
                   />
                 </td>
-                <td className="px-4 py-2 text-right">
+                <td className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed 3D Payout"
                     value={printedSummary.payout3d}
@@ -220,10 +214,10 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               </tr>
 
               <tr>
-                <td className="px-4 py-2.5 font-semibold text-slate-800">
-                  នៅសល់ (Net Sales / Total Payout)
+                <td className="px-3.5 py-2 font-medium text-[#1D1D1F]">
+                  នៅសល់ (Net Sales / Payout)
                 </td>
-                <td colSpan={2} className="px-3 py-2 text-right">
+                <td colSpan={2} className="px-2.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Total Net Sales"
                     value={
@@ -234,7 +228,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                     onCommit={(v) => onUpdatePrintedSummary({ totalNetSales: v })}
                   />
                 </td>
-                <td colSpan={2} className="px-4 py-2 text-right">
+                <td colSpan={2} className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Total Payout"
                     value={
@@ -249,10 +243,10 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               </tr>
 
               <tr>
-                <td className="px-4 py-2.5 font-semibold text-slate-800">
+                <td className="px-3.5 py-2 font-medium text-[#1D1D1F]">
                   សមតុល្យសរុប (Gross Balance)
                 </td>
-                <td colSpan={4} className="px-4 py-2 text-right">
+                <td colSpan={4} className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Gross Balance"
                     value={printedSummary.grossBalance}
@@ -263,8 +257,8 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               </tr>
 
               <tr>
-                <td className="px-4 py-2.5 text-slate-700">លុយចាស់ (Old Balance)</td>
-                <td colSpan={4} className="px-4 py-2 text-right">
+                <td className="px-3.5 py-2 text-[#6E6E73]">លុយចាស់ (Old Balance)</td>
+                <td colSpan={4} className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Old Balance"
                     value={printedSummary.oldBalance}
@@ -274,8 +268,8 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               </tr>
 
               <tr>
-                <td className="px-4 py-2.5 text-slate-700">លុយខុស (Error Adjustment)</td>
-                <td colSpan={4} className="px-4 py-2 text-right">
+                <td className="px-3.5 py-2 text-[#6E6E73]">លុយខុស (Error Adjustment)</td>
+                <td colSpan={4} className="px-3.5 py-1.5 text-right">
                   <InlineSummaryAmount
                     label="Error Adjustment"
                     value={printedSummary.errorAdjustment}
@@ -284,15 +278,14 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 </td>
               </tr>
 
-              <tr className="bg-slate-900 text-white">
-                <td className="px-4 py-3 font-semibold">
+              <tr className="bg-[#F5F5F7] text-[#1D1D1F] border-t border-black/[0.08]">
+                <td className="px-3.5 py-2.5 font-semibold">
                   នៅសល់ចុងក្រោយ (Final Net Balance)
                 </td>
-                <td colSpan={4} className="px-4 py-3 text-right">
+                <td colSpan={4} className="px-3.5 py-2.5 text-right">
                   <InlineSummaryAmount
                     label="Printed Final Balance"
                     value={printedSummary.finalBalance}
-                    onDark
                     mismatch={audit.layer4.diffFinalBalance !== 0}
                     onCommit={(v) => onUpdatePrintedSummary({ finalBalance: v })}
                   />
@@ -302,11 +295,11 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
           </table>
         </div>
       ) : (
-        <div className="divide-y divide-slate-100 text-xs">
+        <div className="divide-y divide-black/[0.05] text-[11px]">
           {/* 4-row Format B / Format C Summary Block */}
-          <div className="grid grid-cols-3 items-center px-5 py-2.5">
+          <div className="grid grid-cols-3 items-center px-4 py-2">
             <div className="text-left">
-              <span className="text-slate-500 mr-2">2លេខ:</span>
+              <span className="text-[#6E6E73] mr-1.5">2លេខ:</span>
               <InlineSummaryAmount
                 label="Printed Total 2D Sales"
                 value={printedSummary.grandTotals.sales2d}
@@ -314,7 +307,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 onCommit={(v) => onUpdateGrandTotal('sales2d', v)}
               />
             </div>
-            <div className="text-center font-mono-tabular font-semibold text-slate-700">
+            <div className="text-center font-mono-tabular font-semibold text-[#6E6E73]">
               {activeRates.rate2dPercent}%
             </div>
             <div className="text-right">
@@ -327,9 +320,9 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 items-center px-5 py-2.5">
+          <div className="grid grid-cols-3 items-center px-4 py-2">
             <div className="text-left">
-              <span className="text-slate-500 mr-2">3លេខ:</span>
+              <span className="text-[#6E6E73] mr-1.5">3លេខ:</span>
               <InlineSummaryAmount
                 label="Printed Total 3D Sales"
                 value={printedSummary.grandTotals.sales3d}
@@ -337,7 +330,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 onCommit={(v) => onUpdateGrandTotal('sales3d', v)}
               />
             </div>
-            <div className="text-center font-mono-tabular font-semibold text-slate-700">
+            <div className="text-center font-mono-tabular font-semibold text-[#6E6E73]">
               {activeRates.rate3dPercent}%
             </div>
             <div className="text-right">
@@ -350,9 +343,9 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 items-center px-5 py-2.5">
+          <div className="grid grid-cols-3 items-center px-4 py-2">
             <div className="text-left">
-              <span className="text-red-700 mr-2">2D Win:</span>
+              <span className="text-red-700 mr-1.5">2D Win:</span>
               <InlineSummaryAmount
                 label="Printed Total 2D Win"
                 value={printedSummary.grandTotals.win2d}
@@ -365,7 +358,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               *{activeRates.mult2dWin}
             </div>
             <div className="text-right">
-              <span className="text-red-700 font-mono-tabular mr-1">-</span>
+              <span className="text-red-700 font-mono-tabular mr-0.5">-</span>
               <InlineSummaryAmount
                 label="Printed 2D Payout"
                 value={printedSummary.payout2d}
@@ -376,9 +369,9 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 items-center px-5 py-2.5">
+          <div className="grid grid-cols-3 items-center px-4 py-2">
             <div className="text-left">
-              <span className="text-red-700 mr-2">3D Win:</span>
+              <span className="text-red-700 mr-1.5">3D Win:</span>
               <InlineSummaryAmount
                 label="Printed Total 3D Win"
                 value={printedSummary.grandTotals.win3d}
@@ -391,7 +384,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
               *{activeRates.mult3dWin}
             </div>
             <div className="text-right">
-              <span className="text-red-700 font-mono-tabular mr-1">-</span>
+              <span className="text-red-700 font-mono-tabular mr-0.5">-</span>
               <InlineSummaryAmount
                 label="Printed 3D Payout"
                 value={printedSummary.payout3d}
@@ -402,14 +395,13 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-5 py-3.5 bg-slate-900 text-white">
+          <div className="flex items-center justify-between px-4 py-2.5 bg-[#F5F5F7] text-[#1D1D1F] border-t border-black/[0.08]">
             <span className="font-semibold">
-              Printed Final Net Balance Box
+              Printed Final Net Balance
             </span>
             <InlineSummaryAmount
               label="Printed Final Balance"
               value={printedSummary.finalBalance}
-              onDark
               mismatch={audit.layer4.diffFinalBalance !== 0}
               onCommit={(v) =>
                 onUpdatePrintedSummary({ grossBalance: v, finalBalance: v })
