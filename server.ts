@@ -95,10 +95,12 @@ SUPPORTED FORMATS:
      * "លុយចាស់" -> oldBalance, "លុយខុស" -> errorAdjustment
      * Final "នៅសល់" -> finalBalance
 
-2. FORMAT_B: ThinhNam Single-Sheet Report ("ThinhNam")
-   - Grouped by time slots ("វេលា", e.g. "10:35", "01:15", "02:35") with NO intermediate session subtotals.
-   - If "វេលា" is visually merged across multiple rows, propagate that time slot to each row in the group ("timeSlot" and "sessionOrGroup").
-   - Columns: "វេលា" (Time), "Code" (Agent/Ticket Code), "2លេខ" (sales2d), "3លេខ" (sales3d), "2D" (win2d in red), "3D" (win3d in red).
+2. FORMAT_B: ThinhNam / ឆ្នោតខ្មែរ (Khmer Lottery) Single-Sheet Report
+   - Recognize BOTH the "ThinhNam" header and the red/yellow "ឆ្នោតខ្មែរ" (Khmer Lottery) banner logo at top-left as FORMAT_B.
+   - 6-column Time-Grouped Single-Sheet format: "វេលា" (Time), "Code" (Agent/Ticket Code), "2លេខ" (sales2d), "3លេខ" (sales3d), "2D" (win2d in red), "3D" (win3d in red) with NO intermediate session subtotals.
+   - Support any draw time strings in "វេលា" (such as "10:35", "01:00", "01:15", "02:35", "06:00"). If "វេលា" is visually merged across multiple rows, propagate that time slot to each row in the group ("timeSlot" and "sessionOrGroup").
+   - Ignore empty blank spacer rows at the bottom of the grid before the summary block.
+   - CRITICAL: NEVER deduplicate or skip rows that share the same Code and amounts across different "វេលា" draw times (for example, "01:00" Code "671" and "06:00" Code "671" both having 805,000៛ and 244,000៛ MUST both be extracted as separate rows).
    - Bottom Summary Block (4 rows + Final Highlighted Box):
      * Row 1: [grandTotalSales2d] | [rate2dPercent e.g. "90%"] | [net2dSales]
      * Row 2: [grandTotalSales3d] | [rate3dPercent e.g. "85%"] | [net3dSales]
@@ -115,6 +117,7 @@ CRITICAL EXTRACTION RULES:
 - Return ALL numeric/currency fields as EXACT strings copied verbatim from the image (for example "6.000", "1,250,000", "-45,000", or "" if the cell is empty). Do NOT convert dots to decimals or drop trailing zeros.
 - Never hardcode percentages or multipliers. Read the exact percentage/multiplier printed on the sheet.
 - Never invent or "fix" arithmetic errors in the image! If a printed total or row total has a mistake on the screenshot, extract the exact printed figure so our audit engine can catch the discrepancy.
+- Never deduplicate identical rows across different draw times/sections.
 - If multiple pages are provided, merge rows across all pages in order without skipping any row or duplicating overlapping boundary rows.`;
 
 const EXTRACTION_RESPONSE_SCHEMA = {
@@ -223,7 +226,7 @@ function getFormatLabel(format: ReportFormat): string {
     case 'FORMAT_A':
       return 'Format A · Agent Multi-Page Summary (របាយការណ៍សង្ខេបប្រចាំថ្ងៃតាមភ្នាក់ងារ)';
     case 'FORMAT_B':
-      return 'Format B · ThinhNam Single-Sheet';
+      return 'Format B · ThinhNam / ឆ្នោតខ្មែរ Single-Sheet';
     case 'FORMAT_C':
       return 'Format C · Chhnot VN / B-Logo (ឆ្នោតVN)';
   }
@@ -235,29 +238,46 @@ function normalizeExtraction(raw: RawGeminiExtraction, pageCount: number): Extra
       ? raw.format
       : 'FORMAT_B';
 
-  const rows: ReportRow[] = (raw.rows || []).map((r, idx) => {
-    const sales2d = parseRielAmount(r.sales2d);
-    const sales3d = parseRielAmount(r.sales3d);
-    const win2d = parseRielAmount(r.win2d);
-    const win3d = parseRielAmount(r.win3d);
-    const row: ReportRow = {
-      id: `row-${idx + 1}`,
-      rowNumber: (r.rowNumber ?? String(idx + 1)).trim(),
-      subNumber: r.subNumber?.trim() || undefined,
-      code: (r.code ?? '').trim(),
-      sessionOrGroup: (r.sessionOrGroup ?? (format === 'FORMAT_C' ? 'Day' : 'General')).trim(),
-      timeSlot: r.timeSlot?.trim() || undefined,
-      sales2d,
-      sales3d,
-      win2d,
-      win3d,
-    };
+  const rows: ReportRow[] = (raw.rows || [])
+    .map((r, idx) => {
+      const sales2d = parseRielAmount(r.sales2d);
+      const sales3d = parseRielAmount(r.sales3d);
+      const win2d = parseRielAmount(r.win2d);
+      const win3d = parseRielAmount(r.win3d);
+      const code = (r.code ?? '').trim();
+      const printedRowTotal =
+        format === 'FORMAT_C' ? parseRielAmount(r.printedRowTotal) : undefined;
 
-    if (format === 'FORMAT_C') {
-      row.printedRowTotal = parseRielAmount(r.printedRowTotal);
-    }
-    return row;
-  });
+      return {
+        id: `row-${idx + 1}`,
+        rowNumber: (r.rowNumber ?? String(idx + 1)).trim(),
+        subNumber: r.subNumber?.trim() || undefined,
+        code,
+        sessionOrGroup: (
+          r.sessionOrGroup ?? (format === 'FORMAT_C' ? 'Day' : 'General')
+        ).trim(),
+        timeSlot: r.timeSlot?.trim() || undefined,
+        sales2d,
+        sales3d,
+        win2d,
+        win3d,
+        printedRowTotal,
+      } satisfies ReportRow;
+    })
+    // Ignore blank spacer rows at the bottom of the sheet while never deduplicating valid rows
+    .filter(
+      (row) =>
+        row.code !== '' ||
+        row.sales2d !== 0 ||
+        row.sales3d !== 0 ||
+        row.win2d !== 0 ||
+        row.win3d !== 0 ||
+        (row.printedRowTotal ?? 0) !== 0
+    )
+    .map((row, idx) => ({
+      ...row,
+      id: `row-${idx + 1}`,
+    }));
 
   const sessionTotals: SessionTotal[] =
     format === 'FORMAT_A'

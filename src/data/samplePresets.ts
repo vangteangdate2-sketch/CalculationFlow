@@ -168,3 +168,59 @@ export const SAMPLE_FORMAT_C: ExtractedReport = {
     'Sample includes a 10,000៛ discrepancy in Night Row 01 (សរុប) and 2D Sales Grand Total so you can test inline cell editing.',
   ],
 };
+
+export const SAMPLE_KHMER_LOTTERY_DEC13: ExtractedReport = {
+  format: 'FORMAT_B',
+  formatLabel: 'Format B · ឆ្នោតខ្មែរ (Khmer Lottery) Single-Sheet',
+  reportTitle: 'ឆ្នោតខ្មែរ (13-Dec) Daily Report',
+  agentOrHeader: 'ឆ្នោតខ្មែរ · Khmer Lottery',
+  reportDate: '13/12/2026',
+  pageCount: 1,
+  rows: [
+    // 10:35
+    { id: 'kl-1', rowNumber: '1', code: '42', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 4000, sales3d: 5200, win2d: 0, win3d: 0 },
+    { id: 'kl-2', rowNumber: '2', code: '611', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 404000, sales3d: 250000, win2d: 3000, win3d: 0 },
+    { id: 'kl-3', rowNumber: '3', code: '16', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 207000, sales3d: 0, win2d: 0, win3d: 0 },
+    { id: 'kl-4', rowNumber: '4', code: '759', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 230000, sales3d: 48000, win2d: 0, win3d: 0 },
+    { id: 'kl-5', rowNumber: '5', code: '3-8', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 481000, sales3d: 254000, win2d: 5000, win3d: 0 },
+    { id: 'kl-6', rowNumber: '6', code: '324', sessionOrGroup: '10:35', timeSlot: '10:35', sales2d: 0, sales3d: 20000, win2d: 0, win3d: 0 },
+    // 01:00
+    { id: 'kl-7', rowNumber: '7', code: '671', sessionOrGroup: '01:00', timeSlot: '01:00', sales2d: 805000, sales3d: 244000, win2d: 11000, win3d: 0 },
+    { id: 'kl-8', rowNumber: '8', code: '759', sessionOrGroup: '01:00', timeSlot: '01:00', sales2d: 232000, sales3d: 48000, win2d: 0, win3d: 0 },
+    // 06:00 (same Code 671 & amounts as 01:00 — kept distinct per draw time)
+    { id: 'kl-9', rowNumber: '9', code: '671', sessionOrGroup: '06:00', timeSlot: '06:00', sales2d: 805000, sales3d: 244000, win2d: 4000, win3d: 1500 },
+  ],
+  sessionTotals: [],
+  extractedRates: {
+    rate2dPercent: 90,
+    rate3dPercent: 85,
+    mult2dWin: 90,
+    mult3dWin: 800,
+  },
+  printedSummary: {
+    grandTotals: {
+      sales2d: 3168000,
+      sales3d: 1113200,
+      win2d: 23000,
+      win3d: 1500,
+    },
+    // 3,168,000 * 90% = 2,851,200
+    // 1,113,200 * 85% = 946,220 -> nearest 100៛ rounds down to 946,200
+    // 23,000 * 90 = 2,070,000; 1,500 * 800 = 1,200,000
+    net2dSales: 2851200,
+    net3dSales: 946200,
+    payout2d: 2070000,
+    payout3d: 1200000,
+    totalNetSales: 3797400,
+    totalPayout: 3270000,
+    grossBalance: 527400,
+    oldBalance: 0,
+    errorAdjustment: 0,
+    finalBalance: 527400,
+  },
+  extractionNotes: [
+    'Recognized ឆ្នោតខ្មែរ (Khmer Lottery) 6-column single-sheet format across 10:35, 01:00, and 06:00 draw times.',
+    'Preserved duplicate Code 671 entries across 01:00 and 06:00 without deduplication.',
+    'Applied nearest-100៛ rounding on 3D net sales (1,113,200 × 85% = 946,220 → 946,200៛).',
+  ],
+};

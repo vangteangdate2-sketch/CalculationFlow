@@ -8,6 +8,7 @@ import {
   SAMPLE_FORMAT_A,
   SAMPLE_FORMAT_B,
   SAMPLE_FORMAT_C,
+  SAMPLE_KHMER_LOTTERY_DEC13,
 } from './data/samplePresets.ts';
 import type {
   ExtractedReport,
@@ -276,6 +277,13 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => loadSample(SAMPLE_KHMER_LOTTERY_DEC13)}
+              className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              ឆ្នោតខ្មែរ (13-Dec)
+            </button>
+            <button
+              type="button"
               onClick={() => loadSample(SAMPLE_FORMAT_C)}
               className="hover:text-slate-900 hover:underline underline-offset-4 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
@@ -352,7 +360,7 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <button
                   type="button"
                   onClick={() => loadSample(SAMPLE_FORMAT_A)}
@@ -388,11 +396,33 @@ export default function App() {
                       ThinhNam Time-Grouped Sheet
                     </div>
                     <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      Time-slot grouped rows (វេលា 10:35 to 06:30), red 2D/3D win amounts, and 4-row bottom settlement box.
+                      Time-slot grouped rows (វេលា 10:35 to 06:30), red 2D/3D win amounts, and nearest-100៛ rounding.
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
                     Load ThinhNam
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => loadSample(SAMPLE_KHMER_LOTTERY_DEC13)}
+                  className="text-left p-4 rounded-lg border border-slate-200 hover:border-slate-900 hover:bg-slate-50/70 transition-colors cursor-pointer flex flex-col justify-between gap-3"
+                >
+                  <div>
+                    <div className="text-xs font-medium text-slate-500">
+                      Format B · Khmer Lottery · 90% / 85%
+                    </div>
+                    <div className="text-sm font-semibold text-slate-900 mt-1">
+                      ឆ្នោតខ្មែរ (13-Dec)
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                      10:35, 01:00, and 06:00 slots with duplicate Code 671 entries preserved and 946,220 → 946,200៛ rounding.
+                    </p>
+                  </div>
+                  <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                    Load Sample: ឆ្នោតខ្មែរ (13-Dec)
                     <ArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </button>

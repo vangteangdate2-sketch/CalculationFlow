@@ -284,7 +284,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
           <div className="p-5">
             {audit.layer1.mode === 'NONE' && (
               <p className="text-xs text-slate-600 leading-relaxed">
-                Format B (ThinhNam) groups entries by time slot (<span className="font-mono-tabular">វេលា</span>) directly into the bottom summary without intermediate row totals or session subtotals.
+                Format B (ThinhNam / ឆ្នោតខ្មែរ) groups entries by time slot (<span className="font-mono-tabular">វេលា</span>) directly into the bottom summary without intermediate row totals or session subtotals.
               </p>
             )}
 
