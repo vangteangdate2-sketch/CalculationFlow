@@ -361,6 +361,8 @@ function getGeminiClient(): GoogleGenAI | null {
   });
 }
 
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-4-hydrogen'] as const;
+
 async function callGeminiWithRetry(
   ai: GoogleGenAI,
   images: IncomingImage[]
@@ -388,37 +390,47 @@ async function callGeminiWithRetry(
   });
 
   let lastError: unknown;
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const interaction = await ai.interactions.create({
-        model: 'gemini-2.5-flash',
-        input: inputBlocks,
-        system_instruction: EXTRACTION_SYSTEM_INSTRUCTION,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: EXTRACTION_RESPONSE_SCHEMA,
-        },
-        store: false,
-      });
+  for (const model of GEMINI_MODELS) {
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const interaction = await ai.interactions.create({
+          model,
+          input: inputBlocks,
+          system_instruction: EXTRACTION_SYSTEM_INSTRUCTION,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: EXTRACTION_RESPONSE_SCHEMA,
+          },
+          store: false,
+        });
 
-      const jsonText = interaction.output_text?.trim();
-      if (!jsonText) {
-        throw new Error('Gemini returned an empty response for the uploaded screenshots.');
+        let jsonText = interaction.output_text?.trim() || '';
+        if (!jsonText) {
+          throw new Error('Gemini returned an empty response for the uploaded screenshots.');
+        }
+        // Strip accidental markdown fences if present
+        jsonText = jsonText.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '').trim();
+        return JSON.parse(jsonText) as RawGeminiExtraction;
+      } catch (err) {
+        lastError = err;
+        const msg = err instanceof Error ? err.message : String(err);
+        // Do not retry auth errors
+        if (msg.includes('API_KEY_INVALID') || msg.includes('PERMISSION_DENIED')) {
+          throw err;
+        }
+        const isTransient =
+          msg.includes('503') ||
+          msg.includes('500') ||
+          msg.includes('UNAVAILABLE') ||
+          msg.includes('ECONNRESET');
+        if (isTransient && attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          continue;
+        }
+        // Break inner retry loop to try fallback model
+        break;
       }
-      return JSON.parse(jsonText) as RawGeminiExtraction;
-    } catch (err) {
-      lastError = err;
-      const msg = err instanceof Error ? err.message : String(err);
-      const isTransient =
-        msg.includes('503') ||
-        msg.includes('500') ||
-        msg.includes('UNAVAILABLE') ||
-        msg.includes('ECONNRESET');
-      if (!isTransient || attempt === 1) {
-        throw err;
-      }
-      await new Promise((resolve) => setTimeout(resolve, 1000 * (attempt + 1)));
     }
   }
   throw lastError;
@@ -426,6 +438,7 @@ async function callGeminiWithRetry(
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '50mb' }));
 
   app.get('/api/health', (_req, res) => {
@@ -471,7 +484,7 @@ async function startServer() {
       if (!ai) {
         res.status(500).json({
           error:
-            'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets to scan live screenshots, or use the built-in Sample Presets.',
+            'Gemini API key is not configured on the server. Add GEMINI_API_KEY in Settings > Secrets or Render Environment Variables to scan live screenshots, or use the built-in Sample Presets.',
         });
         return;
       }
@@ -491,7 +504,7 @@ async function startServer() {
       res.status(status).json({
         error:
           status === 403
-            ? 'Invalid or unauthorized Gemini API key. Please check GEMINI_API_KEY in Settings > Secrets.'
+            ? 'Invalid or unauthorized Gemini API key. Please check GEMINI_API_KEY in Settings > Secrets or Render Environment Variables.'
             : status === 429
               ? 'Gemini API rate limit reached. Please wait a moment and try again.'
               : `Could not extract report data: ${message}`,
@@ -499,8 +512,14 @@ async function startServer() {
     }
   });
 
-  const isProd = process.env.NODE_ENV === 'production';
+  app.all('/api/*', (_req, res) => {
+    res.status(404).json({ error: 'API route not found.' });
+  });
+
   const distDir = path.resolve(__dirname, 'dist');
+  const isProd =
+    process.env.NODE_ENV === 'production' ||
+    (process.env.RENDER === 'true' && fs.existsSync(path.join(distDir, 'index.html')));
 
   if (!isProd) {
     const { createServer: createViteServer } = await import('vite');
