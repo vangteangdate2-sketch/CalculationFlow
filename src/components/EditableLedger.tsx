@@ -36,6 +36,7 @@ interface EditableCellProps {
   edited?: boolean;
   onCommit: (nextValue: string) => void;
   ariaLabel: string;
+  compactTouch?: boolean;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
@@ -46,6 +47,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
   edited = false,
   onCommit,
   ariaLabel,
+  compactTouch = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -64,6 +66,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
     return (
       <input
         type="text"
+        inputMode={isNumeric ? 'numeric' : 'text'}
         autoFocus
         aria-label={ariaLabel}
         value={draft}
@@ -76,7 +79,7 @@ const EditableCell: React.FC<EditableCellProps> = ({
             setIsEditing(false);
           }
         }}
-        className={`w-full min-w-[68px] px-2 py-1 text-[11px] rounded border border-[#1D1D1F] bg-white focus:outline-none ${
+        className={`w-full min-w-[76px] min-h-[44px] px-2.5 py-1.5 text-base rounded-lg border border-[#1D1D1F] bg-white focus:outline-none ${
           isNumeric ? 'font-mono-tabular text-right' : 'text-left'
         } ${isRed ? 'text-red-700' : 'text-[#1D1D1F]'}`}
       />
@@ -93,14 +96,16 @@ const EditableCell: React.FC<EditableCellProps> = ({
     <button
       type="button"
       onClick={startEdit}
-      title="Click to edit cell"
-      className={`w-full px-2 py-1 rounded text-[11px] transition-colors cursor-text hover:bg-[#F5F5F7] ${
-        align === 'right' ? 'text-right' : 'text-left'
-      } ${isNumeric ? 'font-mono-tabular' : ''} ${
+      title="Tap to edit cell"
+      className={`w-full min-h-[44px] flex items-center ${
+        align === 'right' ? 'justify-end text-right' : 'justify-start text-left'
+      } ${compactTouch ? 'px-2 py-1 text-[12px]' : 'px-2 py-1.5 text-[11px]'} rounded-lg transition-colors cursor-text hover:bg-[#F5F5F7] ${
+        isNumeric ? 'font-mono-tabular' : ''
+      } ${
         isRed && Number(value) !== 0
           ? 'text-red-700 font-semibold'
           : Number(value) === 0 && isNumeric
-            ? 'text-black/25'
+            ? 'text-black/30'
             : 'text-[#1D1D1F]'
       } ${edited ? 'underline decoration-amber-500 decoration-dotted underline-offset-4' : ''}`}
     >
@@ -201,7 +206,182 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
     URL.revokeObjectURL(url);
   };
 
-  const renderStandardRow = (row: ReportRow) => {
+  const renderMobileCard = (row: ReportRow) => {
+    const rowAudit =
+      report.format === 'FORMAT_C' ? audit.layer1.rowResults[row.id] : undefined;
+    const sessionAudit =
+      report.format === 'FORMAT_A'
+        ? audit.layer1.sessionResults.find(
+            (s) =>
+              s.sessionName.trim().toLowerCase() ===
+              row.sessionOrGroup.trim().toLowerCase()
+          )
+        : undefined;
+    const isMismatch = rowAudit ? !rowAudit.passed : sessionAudit ? !sessionAudit.passed : false;
+
+    const timeOrGroup =
+      report.format === 'FORMAT_B'
+        ? row.timeSlot || row.sessionOrGroup
+        : report.format === 'FORMAT_C'
+          ? `${row.sessionOrGroup} #${row.rowNumber}`
+          : `#${row.rowNumber}${row.subNumber ? ` · ${row.subNumber}` : ''}`;
+
+    return (
+      <div
+        key={row.id}
+        className={`p-3.5 border-b border-black/[0.06] space-y-2.5 ${
+          isMismatch ? 'bg-red-50/70' : 'bg-white'
+        }`}
+      >
+        {/* Top line: Draw time / Group + Ticket/Code + Row Status + Delete */}
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="text-[11px] font-mono-tabular font-semibold text-[#6E6E73] shrink-0">
+              {timeOrGroup}
+            </span>
+            <span aria-hidden="true" className="text-black/20">·</span>
+            <div className="min-w-0 flex-1">
+              <EditableCell
+                value={row.code}
+                compactTouch
+                ariaLabel="Ticket or Agent Code"
+                edited={row.edited}
+                onCommit={(val) => onUpdateRow(row.id, { code: val.trim(), edited: true })}
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {report.format === 'FORMAT_C' ? (
+              rowAudit?.passed ? (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  OK
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-red-700">
+                  <AlertTriangle className="w-3.5 h-3.5" />
+                  {formatRiel(rowAudit?.diff ?? 0, true)}
+                </span>
+              )
+            ) : (
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
+                <CheckCircle2 className="w-3.5 h-3.5" />
+                OK
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => onDeleteRow(row.id)}
+              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#86868B] hover:text-red-600 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
+              title="Delete row"
+              aria-label={`Delete row ${row.rowNumber}`}
+            >
+              <Trash2 className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        {/* Bottom line: 2x2 Mini-Grid for 2D Sales, 3D Sales, 2D Win, 3D Win */}
+        <div className="grid grid-cols-2 gap-2">
+          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span className="text-[10px] font-medium text-[#6E6E73] shrink-0">2D Sales</span>
+            <EditableCell
+              value={row.sales2d}
+              isNumeric
+              compactTouch
+              align="right"
+              ariaLabel="2D Sales"
+              edited={row.edited}
+              onCommit={(val) =>
+                onUpdateRow(row.id, { sales2d: parseRielAmount(val), edited: true })
+              }
+            />
+          </div>
+
+          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span className="text-[10px] font-medium text-[#6E6E73] shrink-0">3D Sales</span>
+            <EditableCell
+              value={row.sales3d}
+              isNumeric
+              compactTouch
+              align="right"
+              ariaLabel="3D Sales"
+              edited={row.edited}
+              onCommit={(val) =>
+                onUpdateRow(row.id, { sales3d: parseRielAmount(val), edited: true })
+              }
+            />
+          </div>
+
+          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span className="text-[10px] font-medium text-red-700 shrink-0">2D Win</span>
+            <EditableCell
+              value={row.win2d}
+              isNumeric
+              isRed
+              compactTouch
+              align="right"
+              ariaLabel="2D Win"
+              edited={row.edited}
+              onCommit={(val) =>
+                onUpdateRow(row.id, { win2d: parseRielAmount(val), edited: true })
+              }
+            />
+          </div>
+
+          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <span className="text-[10px] font-medium text-red-700 shrink-0">3D Win</span>
+            <EditableCell
+              value={row.win3d}
+              isNumeric
+              isRed
+              compactTouch
+              align="right"
+              ariaLabel="3D Win"
+              edited={row.edited}
+              onCommit={(val) =>
+                onUpdateRow(row.id, { win3d: parseRielAmount(val), edited: true })
+              }
+            />
+          </div>
+        </div>
+
+        {/* Extra Format C Row Total Check */}
+        {report.format === 'FORMAT_C' && (
+          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+            <div>
+              <span className="text-[11px] font-medium text-[#1D1D1F] block">
+                សរុប (Printed Row Total)
+              </span>
+              <span className="text-[10px] text-[#6E6E73]">
+                Calc: {formatRiel(row.sales2d + row.sales3d)}
+              </span>
+            </div>
+            <div className="w-36">
+              <EditableCell
+                value={row.printedRowTotal ?? 0}
+                isNumeric
+                compactTouch
+                align="right"
+                ariaLabel="Printed Row Total"
+                edited={row.edited}
+                onCommit={(val) =>
+                  onUpdateRow(row.id, {
+                    printedRowTotal: parseRielAmount(val),
+                    edited: true,
+                  })
+                }
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderDesktopRow = (row: ReportRow) => {
     const rowAudit =
       report.format === 'FORMAT_C' ? audit.layer1.rowResults[row.id] : undefined;
     const isRowMismatch = rowAudit ? !rowAudit.passed : false;
@@ -350,15 +530,15 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
           </>
         )}
 
-        <td className="px-2 py-1 w-9 text-right">
+        <td className="px-2 py-1 w-11 text-right">
           <button
             type="button"
             onClick={() => onDeleteRow(row.id)}
-            className="p-1 text-[#86868B] hover:text-red-600 rounded hover:bg-red-50 transition-colors cursor-pointer"
+            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-[#86868B] hover:text-red-600 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
             title="Delete row"
             aria-label={`Delete row ${row.rowNumber}`}
           >
-            <Trash2 className="w-3 h-3" />
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
         </td>
       </tr>
@@ -366,81 +546,265 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
   };
 
   return (
-    <section className="bg-white border border-black/[0.07] rounded-xl overflow-hidden">
+    <section className="bg-white border border-black/[0.07] rounded-2xl overflow-hidden">
       {/* Toolbar */}
-      <div className="px-4 py-3 border-b border-black/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div className="px-4 py-3.5 border-b border-black/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div>
-          <h2 className="text-[12px] font-semibold text-[#1D1D1F]">
-            Interactive Extracted Ledger
+          <h2 className="text-[13px] font-semibold text-[#1D1D1F]">
+            Extracted Ledger ({report.rows.length} rows)
           </h2>
           <p className="text-[11px] text-[#6E6E73] mt-0.5">
-            Click any cell to fix OCR misreads — all 4 verification layers recalculate immediately
+            Tap any value to fix OCR misreads — all 4 layers recalculate live
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Search */}
-          <div className="relative">
-            <Search className="w-3 h-3 text-[#86868B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+          {/* Search (16px font to prevent iOS Safari zoom) */}
+          <div className="relative flex-1 sm:flex-initial">
+            <Search className="w-4 h-4 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search code or session..."
-              className="pl-7 pr-2.5 py-1 text-[11px] bg-[#F5F5F7]/70 border border-black/[0.08] rounded-lg text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:bg-white focus:border-black/25 w-44"
+              placeholder="Search code or draw..."
+              className="w-full sm:w-52 min-h-[44px] pl-9 pr-3 py-2 text-base bg-[#F5F5F7]/70 border border-black/[0.08] rounded-xl text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:bg-white focus:border-black/25"
             />
           </div>
 
-          {/* Filter Tabs (only meaningful when Layer 1 has row/session audits) */}
-          {audit.layer1.applicable && (
-            <div className="flex items-center gap-0.5 p-0.5 bg-[#E8E8ED]/80 rounded-lg border border-black/[0.05]">
-              <button
-                type="button"
-                onClick={() => setFilterMode('all')}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  filterMode === 'all'
-                    ? 'bg-white text-[#1D1D1F] shadow-xs'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                All ({report.rows.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setFilterMode('mismatches')}
-                className={`px-2.5 py-1 text-[11px] font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  filterMode === 'mismatches'
-                    ? 'bg-white text-red-700 shadow-xs'
-                    : 'text-[#6E6E73] hover:text-[#1D1D1F]'
-                }`}
-              >
-                Mismatches ({audit.layer1.mismatchCount})
-              </button>
-            </div>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {audit.layer1.applicable && (
+              <div className="flex items-center gap-1 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05]">
+                <button
+                  type="button"
+                  onClick={() => setFilterMode('all')}
+                  className={`min-h-[44px] px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    filterMode === 'all'
+                      ? 'bg-white text-[#1D1D1F] shadow-xs'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  All ({report.rows.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFilterMode('mismatches')}
+                  className={`min-h-[44px] px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    filterMode === 'mismatches'
+                      ? 'bg-white text-red-700 shadow-xs'
+                      : 'text-[#6E6E73] hover:text-[#1D1D1F]'
+                  }`}
+                >
+                  Mismatches ({audit.layer1.mismatchCount})
+                </button>
+              </div>
+            )}
 
-          <button
-            type="button"
-            onClick={onAddRow}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-lg hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Plus className="w-3 h-3" />
-            Add Row
-          </button>
+            <button
+              type="button"
+              onClick={onAddRow}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              Add Row
+            </button>
 
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-lg hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-          >
-            <Download className="w-3 h-3" />
-            Export CSV
-          </button>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              CSV
+            </button>
+          </div>
         </div>
       </div>
 
-      {/* Scrollable Data Grid */}
-      <div className="overflow-x-auto max-h-[540px] overflow-y-auto">
+      {/* MOBILE (< 640px): Compact Ledger Cards */}
+      <div className="sm:hidden">
+        {filteredRows.length === 0 ? (
+          <div className="px-4 py-10 text-center text-[12px] text-[#86868B]">
+            {filterMode === 'mismatches'
+              ? 'No mismatched rows found.'
+              : 'No rows match your current search filter.'}
+          </div>
+        ) : report.format === 'FORMAT_A' ? (
+          groupedForFormatA.map((group) => {
+            const sessionAudit = audit.layer1.sessionResults.find(
+              (s) =>
+                s.sessionName.trim().toLowerCase() ===
+                group.sessionName.trim().toLowerCase()
+            );
+            const sessionObj = report.sessionTotals.find(
+              (st) =>
+                st.sessionName.trim().toLowerCase() ===
+                group.sessionName.trim().toLowerCase()
+            );
+
+            return (
+              <div key={group.sessionName}>
+                <div className="bg-[#F5F5F7] px-4 py-2 border-y border-black/[0.06] text-[12px] font-semibold text-[#1D1D1F]">
+                  {group.sessionName}
+                </div>
+
+                {group.rows.map(renderMobileCard)}
+
+                {sessionAudit && (
+                  <div
+                    className={`p-3.5 border-b border-black/[0.08] space-y-2 ${
+                      sessionAudit.passed ? 'bg-[#F5F5F7]/60' : 'bg-red-50/80'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between text-[12px]">
+                      <span className="font-semibold text-[#1D1D1F]">
+                        Total · {group.sessionName}
+                      </span>
+                      {sessionAudit.passed ? (
+                        <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[11px]">
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          Verified
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-red-700 font-semibold text-[11px]">
+                          <AlertTriangle className="w-3.5 h-3.5" />
+                          Mismatch
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-2">
+                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
+                        <span className="text-[10px] text-[#6E6E73]">2D Sales</span>
+                        {sessionObj ? (
+                          <EditableCell
+                            value={sessionObj.printedSales2d}
+                            isNumeric
+                            compactTouch
+                            align="right"
+                            ariaLabel={`${group.sessionName} printed 2D sales total`}
+                            onCommit={(val) =>
+                              onUpdateSessionTotal(sessionObj.id, {
+                                printedSales2d: parseRielAmount(val),
+                              })
+                            }
+                          />
+                        ) : (
+                          <span className="font-mono-tabular text-[12px] font-semibold">
+                            {formatPlainNumber(sessionAudit.printedSales2d)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
+                        <span className="text-[10px] text-[#6E6E73]">3D Sales</span>
+                        {sessionObj ? (
+                          <EditableCell
+                            value={sessionObj.printedSales3d}
+                            isNumeric
+                            compactTouch
+                            align="right"
+                            ariaLabel={`${group.sessionName} printed 3D sales total`}
+                            onCommit={(val) =>
+                              onUpdateSessionTotal(sessionObj.id, {
+                                printedSales3d: parseRielAmount(val),
+                              })
+                            }
+                          />
+                        ) : (
+                          <span className="font-mono-tabular text-[12px] font-semibold">
+                            {formatPlainNumber(sessionAudit.printedSales3d)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
+                        <span className="text-[10px] text-red-700">2D Win</span>
+                        {sessionObj ? (
+                          <EditableCell
+                            value={sessionObj.printedWin2d}
+                            isNumeric
+                            isRed
+                            compactTouch
+                            align="right"
+                            ariaLabel={`${group.sessionName} printed 2D win total`}
+                            onCommit={(val) =>
+                              onUpdateSessionTotal(sessionObj.id, {
+                                printedWin2d: parseRielAmount(val),
+                              })
+                            }
+                          />
+                        ) : (
+                          <span className="font-mono-tabular text-[12px] font-semibold text-red-700">
+                            {formatPlainNumber(sessionAudit.printedWin2d)}
+                          </span>
+                        )}
+                      </div>
+                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
+                        <span className="text-[10px] text-red-700">3D Win</span>
+                        {sessionObj ? (
+                          <EditableCell
+                            value={sessionObj.printedWin3d}
+                            isNumeric
+                            isRed
+                            compactTouch
+                            align="right"
+                            ariaLabel={`${group.sessionName} printed 3D win total`}
+                            onCommit={(val) =>
+                              onUpdateSessionTotal(sessionObj.id, {
+                                printedWin3d: parseRielAmount(val),
+                              })
+                            }
+                          />
+                        ) : (
+                          <span className="font-mono-tabular text-[12px] font-semibold text-red-700">
+                            {formatPlainNumber(sessionAudit.printedWin3d)}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            );
+          })
+        ) : (
+          filteredRows.map(renderMobileCard)
+        )}
+
+        {/* Mobile Computed Totals Footer */}
+        <div className="bg-[#F5F5F7] border-t border-black/[0.08] p-4 space-y-2">
+          <div className="text-[11px] font-semibold text-[#1D1D1F]">
+            Computed Column Totals ({report.rows.length} rows)
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-[11px]">
+            <div className="flex items-center justify-between">
+              <span className="text-[#6E6E73]">2D Sales</span>
+              <span className="font-mono-tabular font-semibold text-[#1D1D1F]">
+                {formatRiel(audit.layer2.computedTotals.sales2d)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#6E6E73]">3D Sales</span>
+              <span className="font-mono-tabular font-semibold text-[#1D1D1F]">
+                {formatRiel(audit.layer2.computedTotals.sales3d)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-red-700">2D Win</span>
+              <span className="font-mono-tabular font-semibold text-red-700">
+                {formatRiel(audit.layer2.computedTotals.win2d)}
+              </span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-red-700">3D Win</span>
+              <span className="font-mono-tabular font-semibold text-red-700">
+                {formatRiel(audit.layer2.computedTotals.win3d)}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* DESKTOP (>= 640px): Scrollable Data Grid */}
+      <div className="hidden sm:block overflow-x-auto max-h-[540px] overflow-y-auto">
         <table className="w-full text-left border-collapse">
           <thead className="sticky top-0 z-10 bg-[#F5F5F7] border-b border-black/[0.06] text-[10px] text-[#6E6E73]">
             <tr>
@@ -481,7 +845,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                   </th>
                 </>
               )}
-              <th className="px-2 py-2 w-9">
+              <th className="px-2 py-2 w-11">
                 <span className="sr-only">Actions</span>
               </th>
             </tr>
@@ -525,7 +889,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                         </td>
                       </tr>
 
-                      {group.rows.map(renderStandardRow)}
+                      {group.rows.map(renderDesktopRow)}
 
                       {sessionAudit && (
                         <tr
@@ -645,7 +1009,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                     </React.Fragment>
                   );
                 })
-              : filteredRows.map(renderStandardRow)}
+              : filteredRows.map(renderDesktopRow)}
           </tbody>
 
           {/* Computed Column Grand Totals Footer */}

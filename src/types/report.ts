@@ -165,3 +165,18 @@ export interface AuditSummary {
     errorAdjustment: number;
   };
 }
+
+export interface SavedReportEntry {
+  id: string;
+  savedAt: string;
+  updatedAt: string;
+  source: 'scan' | 'sample';
+  report: ExtractedReport;
+  activeRates: ReportRates;
+  roundingMode: RoundingMode;
+  allVerified: boolean;
+  headlineDiffRiel: number;
+  printedFinalBalance: number;
+  computedFinalBalance: number;
+  rowCount: number;
+}

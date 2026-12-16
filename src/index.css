@@ -7,21 +7,56 @@
     --font-mono: 'JetBrains Mono', 'Noto Sans Khmer', monospace;
   }
 
+  html,
   body {
-    font-family: var(--font-sans);
+    overflow-x: clip;
+    max-width: 100%;
     background-color: #f5f5f7;
     color: #1d1d1f;
+  }
+
+  body {
+    font-family: var(--font-sans);
     font-size: 13px;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
   }
 
   h1, h2, h3, .font-display {
     font-family: var(--font-display);
   }
 
+  button,
+  [role="button"],
+  a {
+    touch-action: manipulation;
+  }
+
   .font-mono-tabular {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom, 0px), 10px);
+}
+
+.px-safe {
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
