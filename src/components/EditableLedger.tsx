@@ -125,13 +125,19 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'mismatches'>('all');
 
+  const hasFormatCRowTotals =
+    report.format === 'FORMAT_C' &&
+    report.rows.some(
+      (r) => r.printedRowTotal !== null && r.printedRowTotal !== undefined
+    );
+
   const filteredRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return report.rows.filter((row) => {
       if (filterMode === 'mismatches') {
         if (report.format === 'FORMAT_C') {
           const auditRow = audit.layer1.rowResults[row.id];
-          if (auditRow && auditRow.passed) return false;
+          if (!auditRow || auditRow.passed) return false;
         } else if (report.format === 'FORMAT_A') {
           const session = audit.layer1.sessionResults.find(
             (s) =>
@@ -178,7 +184,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
       '3D_Sales',
       '2D_Win',
       '3D_Win',
-      ...(report.format === 'FORMAT_C' ? ['Printed_Row_Total', 'Row_Diff'] : []),
+      ...(hasFormatCRowTotals ? ['Printed_Row_Total', 'Row_Diff'] : []),
     ];
     const lines = [headers.join(',')];
     for (const r of report.rows) {
@@ -191,8 +197,13 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
         String(r.sales3d),
         String(r.win2d),
         String(r.win3d),
-        ...(report.format === 'FORMAT_C'
-          ? [String(r.printedRowTotal ?? 0), String(rowAudit?.diff ?? 0)]
+        ...(hasFormatCRowTotals
+          ? [
+              r.printedRowTotal !== null && r.printedRowTotal !== undefined
+                ? String(r.printedRowTotal)
+                : '',
+              rowAudit ? String(rowAudit.diff) : '',
+            ]
           : []),
       ];
       lines.push(cols.join(','));
@@ -252,8 +263,8 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            {report.format === 'FORMAT_C' ? (
-              rowAudit?.passed ? (
+            {report.format === 'FORMAT_C' && rowAudit ? (
+              rowAudit.passed ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   OK
@@ -261,7 +272,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
               ) : (
                 <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-red-700">
                   <AlertTriangle className="w-3.5 h-3.5" />
-                  {formatRiel(rowAudit?.diff ?? 0, true)}
+                  {formatRiel(rowAudit.diff, true)}
                 </span>
               )
             ) : (
@@ -348,8 +359,8 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
           </div>
         </div>
 
-        {/* Extra Format C Row Total Check */}
-        {report.format === 'FORMAT_C' && (
+        {/* Extra Format C Row Total Check (only when sheet has សរុប column) */}
+        {hasFormatCRowTotals && (
           <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
             <div>
               <span className="text-[11px] font-medium text-[#1D1D1F] block">
@@ -369,7 +380,8 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                 edited={row.edited}
                 onCommit={(val) =>
                   onUpdateRow(row.id, {
-                    printedRowTotal: parseRielAmount(val),
+                    printedRowTotal:
+                      val.trim() === '' ? null : parseRielAmount(val),
                     edited: true,
                   })
                 }
@@ -497,7 +509,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
           />
         </td>
 
-        {report.format === 'FORMAT_C' && (
+        {hasFormatCRowTotals && (
           <>
             <td className="px-2 py-1 min-w-[120px]">
               <EditableCell
@@ -508,14 +520,17 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                 edited={row.edited}
                 onCommit={(val) =>
                   onUpdateRow(row.id, {
-                    printedRowTotal: parseRielAmount(val),
+                    printedRowTotal:
+                      val.trim() === '' ? null : parseRielAmount(val),
                     edited: true,
                   })
                 }
               />
             </td>
             <td className="px-2.5 py-1 text-right whitespace-nowrap">
-              {rowAudit?.passed ? (
+              {!rowAudit ? (
+                <span className="text-[11px] text-[#86868B]">N/A</span>
+              ) : rowAudit.passed ? (
                 <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
                   <CheckCircle2 className="w-3 h-3" />
                   OK
@@ -523,7 +538,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
               ) : (
                 <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-red-700">
                   <AlertTriangle className="w-3 h-3" />
-                  {formatRiel(rowAudit?.diff ?? 0, true)}
+                  {formatRiel(rowAudit.diff, true)}
                 </span>
               )}
             </td>
@@ -835,7 +850,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
               <th className="px-2.5 py-2 font-semibold text-right whitespace-nowrap text-red-700">
                 {report.format === 'FORMAT_A' ? 'លុយត្រូវ 3D (៛)' : '3D (Win)'}
               </th>
-              {report.format === 'FORMAT_C' && (
+              {hasFormatCRowTotals && (
                 <>
                   <th className="px-2.5 py-2 font-semibold text-right whitespace-nowrap">
                     សរុប (Row Total)
@@ -855,7 +870,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             {filteredRows.length === 0 && (
               <tr>
                 <td
-                  colSpan={report.format === 'FORMAT_C' ? 10 : 8}
+                  colSpan={hasFormatCRowTotals ? 10 : 8}
                   className="px-4 py-8 text-center text-[11px] text-[#86868B]"
                 >
                   {filterMode === 'mismatches'
@@ -1033,7 +1048,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
               <td className="px-3 py-2 text-right font-mono-tabular font-semibold text-red-700">
                 {formatRiel(audit.layer2.computedTotals.win3d)}
               </td>
-              {report.format === 'FORMAT_C' && (
+              {hasFormatCRowTotals && (
                 <td
                   colSpan={2}
                   className="px-3 py-2 text-right font-mono-tabular font-semibold"

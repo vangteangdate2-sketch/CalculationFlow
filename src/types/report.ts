@@ -13,7 +13,7 @@ export interface ReportRow {
   sales3d: number;
   win2d: number;
   win3d: number;
-  printedRowTotal?: number;
+  printedRowTotal?: number | null;
   edited?: boolean;
 }
 

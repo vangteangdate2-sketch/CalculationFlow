@@ -53,11 +53,12 @@ export function computeAudit(
   let layer1MismatchCount = 0;
 
   if (format === 'FORMAT_C') {
-    layer1Applicable = true;
-    layer1Mode = 'ROW_TOTALS';
     for (const row of rows) {
+      if (row.printedRowTotal === null || row.printedRowTotal === undefined) {
+        continue;
+      }
       const computedTotal = row.sales2d + row.sales3d;
-      const printedTotal = row.printedRowTotal ?? 0;
+      const printedTotal = row.printedRowTotal;
       const diff = printedTotal - computedTotal;
       const passed = diff === 0;
       rowResults[row.id] = {
@@ -71,6 +72,13 @@ export function computeAudit(
       if (!passed) {
         layer1MismatchCount++;
       }
+    }
+    if (layer1TotalChecked > 0) {
+      layer1Applicable = true;
+      layer1Mode = 'ROW_TOTALS';
+    } else {
+      layer1Applicable = false;
+      layer1Mode = 'NONE';
     }
   } else if (format === 'FORMAT_A') {
     layer1Applicable = true;

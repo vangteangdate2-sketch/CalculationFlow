@@ -44,7 +44,7 @@ interface RawGeminiExtraction {
     sales3d?: string;
     win2d?: string;
     win3d?: string;
-    printedRowTotal?: string;
+    printedRowTotal?: string | null;
   }>;
   sessionTotals?: Array<{
     sessionName?: string;
@@ -109,8 +109,16 @@ SUPPORTED FORMATS:
      * Final Highlighted Box -> grossBalance & finalBalance. (oldBalance = "0", errorAdjustment = "0").
 
 3. FORMAT_C: Chhnot VN / B-Logo Report ("ឆ្នោតVN")
-   - Divided into Day rows ("01".."23") and Night rows ("Đêm" "01".."26"). Set "sessionOrGroup" to "Day" or "Đêm" accordingly.
-   - Columns: "ល.រ" (rowNumber), Code (unnamed column next to ល.រ), "2លេខ" (sales2d), "3លេខ" (sales3d), "2D" (win2d in red), "3D" (win3d in red), "សរុប" (printedRowTotal).
+   - Supports BOTH 6-column (NO "សរុប" column) and 7-column (WITH "សរុប" column) variants:
+     * 6-column variant: "ល.រ" | Code | "2លេខ" (sales2d) | "3លេខ" (sales3d) | "2D" (win2d in red) | "3D" (win3d in red)
+     * 7-column variant: "ល.រ" | Code | "2លេខ" (sales2d) | "3លេខ" (sales3d) | "2D" (win2d in red) | "3D" (win3d in red) | "សរុប" (printedRowTotal)
+   - If the sheet has NO "សរុប" column, or if a row's "សរុប" cell is blank, ALWAYS return "" (empty string) for "printedRowTotal". NEVER invent a "0" or compute it yourself.
+   - Divided into Day rows ("01", "02", ...) and Night rows separated by EITHER "Đêm" OR Khmer "យប់". Set "sessionOrGroup" to "Day" for rows before the divider, and "យប់" (or "Đêm") for all rows after the divider. Extract EVERY Night row and NEVER deduplicate codes across Day and Night.
+   - CRITICAL RIGHT-TO-LEFT COLUMN POSITIONING FOR "2D" (win2d) vs "3D" (win3d):
+     * Count columns from RIGHT TO LEFT on every single row:
+       - On a 6-column sheet (NO "សរុប"): the RIGHTMOST column is ALWAYS "3D" Win (win3d), and the SECOND-FROM-RIGHT column is ALWAYS "2D" Win (win2d).
+       - On a 7-column sheet (WITH "សរុប"): the RIGHTMOST column is "សរុប" (printedRowTotal), the SECOND-FROM-RIGHT column is ALWAYS "3D" Win (win3d), and the THIRD-FROM-RIGHT column is ALWAYS "2D" Win (win2d).
+     * When a row has only ONE red winning amount (e.g., "៛1,000") and the adjacent win cell is blank, carefully trace its horizontal x-position straight up to the "2D" vs "3D" column headers (and compare alignment against other rows that have 2D or 3D wins). If the red value sits in the rightmost column under "3D" on a 6-column sheet, it MUST go in "win3d" with "win2d": "". NEVER shift or default a single red winning amount left into "win2d".
    - Bottom Summary Block: Same 4-row + Final Highlighted Box as FORMAT_B. Always read the EXACT printed commission percentages (e.g., 84% vs 85%).
 
 CRITICAL EXTRACTION RULES:
@@ -154,7 +162,11 @@ const EXTRACTION_RESPONSE_SCHEMA = {
           sales3d: { type: 'string' },
           win2d: { type: 'string' },
           win3d: { type: 'string' },
-          printedRowTotal: { type: 'string' },
+          printedRowTotal: {
+            type: 'string',
+            description:
+              'Value of the សរុប column if present on the sheet; empty string "" if the sheet has no សរុប column or the cell is blank.',
+          },
         },
         required: ['rowNumber', 'code', 'sessionOrGroup', 'sales2d', 'sales3d', 'win2d', 'win3d'],
       },
@@ -245,8 +257,14 @@ function normalizeExtraction(raw: RawGeminiExtraction, pageCount: number): Extra
       const win2d = parseRielAmount(r.win2d);
       const win3d = parseRielAmount(r.win3d);
       const code = (r.code ?? '').trim();
+      const rawPrintedRowTotal =
+        typeof r.printedRowTotal === 'string' ? r.printedRowTotal.trim() : '';
       const printedRowTotal =
-        format === 'FORMAT_C' ? parseRielAmount(r.printedRowTotal) : undefined;
+        format === 'FORMAT_C'
+          ? rawPrintedRowTotal !== ''
+            ? parseRielAmount(rawPrintedRowTotal)
+            : null
+          : undefined;
 
       return {
         id: `row-${idx + 1}`,

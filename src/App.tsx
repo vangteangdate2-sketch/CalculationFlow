@@ -271,6 +271,11 @@ export default function App() {
       if (!prev) return prev;
       const lastRow = prev.rows[prev.rows.length - 1];
       const nextIndex = prev.rows.length + 1;
+      const hasFormatCRowTotals =
+        prev.format === 'FORMAT_C' &&
+        prev.rows.some(
+          (r) => r.printedRowTotal !== null && r.printedRowTotal !== undefined
+        );
       const newRow: ReportRow = {
         id: `row-custom-${Date.now()}`,
         rowNumber: String(nextIndex),
@@ -288,7 +293,12 @@ export default function App() {
         sales3d: 0,
         win2d: 0,
         win3d: 0,
-        printedRowTotal: prev.format === 'FORMAT_C' ? 0 : undefined,
+        printedRowTotal:
+          prev.format === 'FORMAT_C'
+            ? hasFormatCRowTotals
+              ? 0
+              : null
+            : undefined,
         edited: true,
       };
       return {

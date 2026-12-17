@@ -247,7 +247,9 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   ? 'Verifies every row សរុប equals 2លេខ + 3លេខ'
                   : audit.layer1.mode === 'SESSION_TOTALS'
                     ? 'Verifies each draw session against its Total row'
-                    : 'Single-sheet layout without intermediate subtotals'}
+                    : report.format === 'FORMAT_C'
+                      ? 'N/A — No សរុប column on this 6-column sheet'
+                      : 'Single-sheet layout without intermediate subtotals'}
               </p>
             </div>
             <span
@@ -262,7 +264,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
               {!audit.layer1.applicable ? (
                 <>
                   <MinusCircle className="w-3.5 h-3.5" />
-                  N/A
+                  {report.format === 'FORMAT_C' ? 'N/A — No សរុប column' : 'N/A'}
                 </>
               ) : audit.layer1.passed ? (
                 <>
@@ -281,7 +283,15 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
           <div className="p-4">
             {audit.layer1.mode === 'NONE' && (
               <p className="text-[11px] text-[#6E6E73] leading-relaxed">
-                Format B (ThinhNam / ឆ្នោតខ្មែរ) totals every time slot (<span className="font-mono-tabular">វេលា</span>) directly into the bottom summary.
+                {report.format === 'FORMAT_C' ? (
+                  <>
+                    N/A — No <span className="font-medium text-[#1D1D1F]">សរុប</span> column on this 6-column ឆ្នោតVN sheet (<span className="font-mono-tabular">ល.រ · Code · 2លេខ · 3លេខ · 2D · 3D</span>). Rows total directly into the bottom summary.
+                  </>
+                ) : (
+                  <>
+                    Format B (ThinhNam / ឆ្នោតខ្មែរ) totals every time slot (<span className="font-mono-tabular">វេលា</span>) directly into the bottom summary.
+                  </>
+                )}
               </p>
             )}
 
