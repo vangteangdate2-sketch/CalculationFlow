@@ -616,10 +616,10 @@ export default function App() {
                       Format C · 90% / 84%
                     </div>
                     <div className="text-[12px] font-semibold text-[#1D1D1F] mt-0.5">
-                      ឆ្នោតVN (Discrepancy)
+                      ឆ្នោតVN (Mismatch)
                     </div>
                     <p className="text-[11px] text-[#6E6E73] mt-1 leading-relaxed">
-                      Row សរុប checks, 84% 3D rate, and 10,000៛ discrepancy demo.
+                      Row សរុប checks, 84% 3D rate, and 10,000៛ mismatch demo.
                     </p>
                   </div>
                   <div className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1D1D1F]">

@@ -54,12 +54,12 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-[12px] sm:text-[13px] font-bold tracking-tight truncate">
-                {audit.allVerified ? 'VERIFIED · EXACT MATCH' : 'DISCREPANCY DETECTED'}
+                {audit.allVerified ? 'VERIFIED · EXACT MATCH' : 'MISMATCH FOUND'}
               </h1>
               <p className="text-[11px] text-white/85 truncate">
                 {audit.allVerified
                   ? `4 layers passed · ${report.rows.length} rows`
-                  : `Diff: ${formatRiel(audit.headlineDiffRiel, true)} · Check highlighted`}
+                  : `Off by ${formatRiel(audit.headlineDiffRiel, true)} · Check highlighted`}
               </p>
             </div>
           </div>
@@ -441,7 +441,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       col.passed ? 'text-emerald-700' : 'text-red-700'
                     }`}
                   >
-                    {col.passed ? 'Diff 0៛' : `Diff ${formatRiel(col.diff, true)}`}
+                    {col.passed ? 'Variance 0៛' : `Variance ${formatRiel(col.diff, true)}`}
                   </div>
                 </div>
               </div>
@@ -456,7 +456,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   <th className="text-left font-medium px-4 py-1.5">Column</th>
                   <th className="text-right font-medium px-3 py-1.5">Computed Sum</th>
                   <th className="text-right font-medium px-3 py-1.5">Printed</th>
-                  <th className="text-right font-medium px-4 py-1.5">Diff</th>
+                  <th className="text-right font-medium px-4 py-1.5">Variance</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.05]">
@@ -548,7 +548,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                       item.passed ? 'text-emerald-700' : 'text-red-700'
                     }`}
                   >
-                    {item.passed ? 'Diff 0៛' : `Diff ${formatRiel(item.diffPrintedMath, true)}`}
+                    {item.passed ? 'Variance 0៛' : `Variance ${formatRiel(item.diffPrintedMath, true)}`}
                   </div>
                 </div>
               </div>
@@ -564,7 +564,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                   <th className="text-right font-medium px-3 py-1.5">Rate</th>
                   <th className="text-right font-medium px-3 py-1.5">Expected</th>
                   <th className="text-right font-medium px-3 py-1.5">Printed</th>
-                  <th className="text-right font-medium px-4 py-1.5">Diff</th>
+                  <th className="text-right font-medium px-4 py-1.5">Variance</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/[0.05]">
@@ -697,7 +697,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
                 </span>
               </div>
               <div className="text-right">
-                <span className="block text-[10px] text-[#86868B]">Diff</span>
+                <span className="block text-[10px] text-[#86868B]">Variance</span>
                 <span
                   className={`block text-[13px] font-semibold font-mono-tabular mt-0.5 ${
                     audit.layer4.diffFinalBalance === 0 ? 'text-emerald-700' : 'text-red-700'

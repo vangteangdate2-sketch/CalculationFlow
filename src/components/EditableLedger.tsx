@@ -184,7 +184,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
       '3D_Sales',
       '2D_Win',
       '3D_Win',
-      ...(hasFormatCRowTotals ? ['Printed_Row_Total', 'Row_Diff'] : []),
+      ...(hasFormatCRowTotals ? ['Printed_Row_Total', 'Row_Variance'] : []),
     ];
     const lines = [headers.join(',')];
     for (const r of report.rows) {

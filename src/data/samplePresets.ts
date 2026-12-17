@@ -165,7 +165,7 @@ export const SAMPLE_FORMAT_C: ExtractedReport = {
   },
   extractionNotes: [
     'Detected Chhnot VN (ឆ្នោតVN) Day & Night (Đêm) layout with dynamic 84% 3D commission.',
-    'Sample includes a 10,000៛ discrepancy in Night Row 01 (សរុប) and 2D Sales Grand Total so you can test inline cell editing.',
+    'Sample includes a 10,000៛ mismatch in Night Row 01 (សរុប) and 2D Sales Grand Total so you can test inline cell editing.',
   ],
 };
 
