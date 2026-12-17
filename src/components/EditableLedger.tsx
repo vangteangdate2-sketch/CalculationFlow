@@ -32,22 +32,24 @@ interface EditableCellProps {
   value: string | number;
   isNumeric?: boolean;
   isRed?: boolean;
+  bold?: boolean;
   align?: 'left' | 'right';
   edited?: boolean;
   onCommit: (nextValue: string) => void;
   ariaLabel: string;
-  compactTouch?: boolean;
+  dense?: boolean;
 }
 
 const EditableCell: React.FC<EditableCellProps> = ({
   value,
   isNumeric = false,
   isRed = false,
+  bold = false,
   align = 'left',
   edited = false,
   onCommit,
   ariaLabel,
-  compactTouch = false,
+  dense = false,
 }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -79,7 +81,9 @@ const EditableCell: React.FC<EditableCellProps> = ({
             setIsEditing(false);
           }
         }}
-        className={`w-full min-w-[76px] min-h-[44px] px-2.5 py-1.5 text-base rounded-lg border border-[#1D1D1F] bg-white focus:outline-none ${
+        className={`w-full ${
+          dense ? 'min-w-[60px] px-1.5 py-0.5' : 'min-w-[76px] min-h-[44px] px-2.5 py-1.5'
+        } text-base rounded-md border border-[#1D1D1F] bg-white focus:outline-none ${
           isNumeric ? 'font-mono-tabular text-right' : 'text-left'
         } ${isRed ? 'text-red-700' : 'text-[#1D1D1F]'}`}
       />
@@ -97,19 +101,23 @@ const EditableCell: React.FC<EditableCellProps> = ({
       type="button"
       onClick={startEdit}
       title="Tap to edit cell"
-      className={`w-full min-h-[44px] flex items-center ${
+      className={`w-full flex items-center ${
         align === 'right' ? 'justify-end text-right' : 'justify-start text-left'
-      } ${compactTouch ? 'px-2 py-1 text-[12px]' : 'px-2 py-1.5 text-[11px]'} rounded-lg transition-colors cursor-text hover:bg-[#F5F5F7] ${
-        isNumeric ? 'font-mono-tabular' : ''
       } ${
+        dense
+          ? 'py-0.5 px-0.5 text-[13px] leading-snug rounded'
+          : 'min-h-[44px] px-2 py-1.5 text-[11px] rounded-lg'
+      } transition-colors cursor-text hover:bg-[#F5F5F7] ${
+        isNumeric ? 'font-mono-tabular' : ''
+      } ${bold ? 'font-semibold' : ''} ${
         isRed && Number(value) !== 0
           ? 'text-red-700 font-semibold'
           : Number(value) === 0 && isNumeric
-            ? 'text-black/30'
+            ? 'text-black/25'
             : 'text-[#1D1D1F]'
       } ${edited ? 'underline decoration-amber-500 decoration-dotted underline-offset-4' : ''}`}
     >
-      {displayText}
+      <span className="truncate">{displayText}</span>
     </button>
   );
 };
@@ -240,44 +248,66 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
     return (
       <div
         key={row.id}
-        className={`p-3.5 border-b border-black/[0.06] space-y-2.5 ${
+        className={`py-2 px-2.5 border-b border-black/[0.06] ${
           isMismatch ? 'bg-red-50/70' : 'bg-white'
         }`}
       >
-        {/* Top line: Draw time / Group + Ticket/Code + Row Status + Delete */}
+        {/* Line 1: Draw Badge + Bold Code (+ inline សរុប if sheet has it) | Status + Trash */}
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0 flex-1">
-            <span className="text-[11px] font-mono-tabular font-semibold text-[#6E6E73] shrink-0">
+          <div className="flex items-center gap-1.5 min-w-0 flex-1">
+            <span className="text-[10px] font-mono-tabular font-medium text-[#6E6E73] bg-[#F5F5F7] px-1.5 py-0.5 rounded shrink-0">
               {timeOrGroup}
             </span>
-            <span aria-hidden="true" className="text-black/20">·</span>
-            <div className="min-w-0 flex-1">
+            <div className="min-w-[44px] flex-1">
               <EditableCell
                 value={row.code}
-                compactTouch
+                dense
+                bold
                 ariaLabel="Ticket or Agent Code"
                 edited={row.edited}
                 onCommit={(val) => onUpdateRow(row.id, { code: val.trim(), edited: true })}
               />
             </div>
+            {hasFormatCRowTotals && (
+              <div className="flex items-center gap-1 shrink-0 text-[11px] text-[#6E6E73]">
+                <span className="text-[10px]">សរុប</span>
+                <div className="w-[68px]">
+                  <EditableCell
+                    value={row.printedRowTotal ?? 0}
+                    isNumeric
+                    dense
+                    align="right"
+                    ariaLabel="Printed Row Total"
+                    edited={row.edited}
+                    onCommit={(val) =>
+                      onUpdateRow(row.id, {
+                        printedRowTotal:
+                          val.trim() === '' ? null : parseRielAmount(val),
+                        edited: true,
+                      })
+                    }
+                  />
+                </div>
+              </div>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1 shrink-0">
             {report.format === 'FORMAT_C' && rowAudit ? (
               rowAudit.passed ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                  <CheckCircle2 className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
+                  <CheckCircle2 className="w-3 h-3" />
                   OK
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono-tabular font-semibold text-red-700">
-                  <AlertTriangle className="w-3.5 h-3.5" />
+                <span className="inline-flex items-center gap-0.5 text-[10px] font-mono-tabular font-semibold text-red-700">
+                  <AlertTriangle className="w-3 h-3" />
                   {formatRiel(rowAudit.diff, true)}
                 </span>
               )
             ) : (
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700">
-                <CheckCircle2 className="w-3.5 h-3.5" />
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-emerald-700">
+                <CheckCircle2 className="w-3 h-3" />
                 OK
               </span>
             )}
@@ -285,23 +315,25 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             <button
               type="button"
               onClick={() => onDeleteRow(row.id)}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center text-[#86868B] hover:text-red-600 rounded-xl hover:bg-red-50 transition-colors cursor-pointer"
+              className="p-1 text-[#86868B] hover:text-red-600 rounded hover:bg-red-50 transition-colors cursor-pointer"
               title="Delete row"
               aria-label={`Delete row ${row.rowNumber}`}
             >
-              <Trash2 className="w-4 h-4" />
+              <Trash2 className="w-3.5 h-3.5" />
             </button>
           </div>
         </div>
 
-        {/* Bottom line: 2x2 Mini-Grid for 2D Sales, 3D Sales, 2D Win, 3D Win */}
-        <div className="grid grid-cols-2 gap-2">
-          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium text-[#6E6E73] shrink-0">2D Sales</span>
+        {/* Line 2: Compact 4-column horizontal grid */}
+        <div className="grid grid-cols-4 gap-1 mt-1 text-right">
+          <div className="min-w-0">
+            <span className="block text-[10px] leading-tight text-[#86868B] truncate">
+              2D Sale
+            </span>
             <EditableCell
               value={row.sales2d}
               isNumeric
-              compactTouch
+              dense
               align="right"
               ariaLabel="2D Sales"
               edited={row.edited}
@@ -311,12 +343,14 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             />
           </div>
 
-          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium text-[#6E6E73] shrink-0">3D Sales</span>
+          <div className="min-w-0">
+            <span className="block text-[10px] leading-tight text-[#86868B] truncate">
+              3D Sale
+            </span>
             <EditableCell
               value={row.sales3d}
               isNumeric
-              compactTouch
+              dense
               align="right"
               ariaLabel="3D Sales"
               edited={row.edited}
@@ -326,13 +360,15 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             />
           </div>
 
-          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium text-red-700 shrink-0">2D Win</span>
+          <div className="min-w-0">
+            <span className="block text-[10px] leading-tight text-red-700/80 truncate">
+              2D Win
+            </span>
             <EditableCell
               value={row.win2d}
               isNumeric
               isRed
-              compactTouch
+              dense
               align="right"
               ariaLabel="2D Win"
               edited={row.edited}
@@ -342,13 +378,15 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             />
           </div>
 
-          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <span className="text-[10px] font-medium text-red-700 shrink-0">3D Win</span>
+          <div className="min-w-0">
+            <span className="block text-[10px] leading-tight text-red-700/80 truncate">
+              3D Win
+            </span>
             <EditableCell
               value={row.win3d}
               isNumeric
               isRed
-              compactTouch
+              dense
               align="right"
               ariaLabel="3D Win"
               edited={row.edited}
@@ -358,37 +396,6 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             />
           </div>
         </div>
-
-        {/* Extra Format C Row Total Check (only when sheet has សរុប column) */}
-        {hasFormatCRowTotals && (
-          <div className="bg-[#F5F5F7]/70 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
-            <div>
-              <span className="text-[11px] font-medium text-[#1D1D1F] block">
-                សរុប (Printed Row Total)
-              </span>
-              <span className="text-[10px] text-[#6E6E73]">
-                Calc: {formatRiel(row.sales2d + row.sales3d)}
-              </span>
-            </div>
-            <div className="w-36">
-              <EditableCell
-                value={row.printedRowTotal ?? 0}
-                isNumeric
-                compactTouch
-                align="right"
-                ariaLabel="Printed Row Total"
-                edited={row.edited}
-                onCommit={(val) =>
-                  onUpdateRow(row.id, {
-                    printedRowTotal:
-                      val.trim() === '' ? null : parseRielAmount(val),
-                    edited: true,
-                  })
-                }
-              />
-            </div>
-          </div>
-        )}
       </div>
     );
   };
@@ -561,38 +568,38 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
   };
 
   return (
-    <section className="bg-white border border-black/[0.07] rounded-2xl overflow-hidden">
+    <section className="bg-white border border-black/[0.07] rounded-xl sm:rounded-2xl overflow-hidden">
       {/* Toolbar */}
-      <div className="px-4 py-3.5 border-b border-black/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div>
-          <h2 className="text-[13px] font-semibold text-[#1D1D1F]">
+      <div className="px-2.5 py-2 sm:px-4 sm:py-3.5 border-b border-black/[0.06] flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-baseline justify-between gap-2 lg:block">
+          <h2 className="text-[12px] sm:text-[13px] font-semibold text-[#1D1D1F]">
             Extracted Ledger ({report.rows.length} rows)
           </h2>
-          <p className="text-[11px] text-[#6E6E73] mt-0.5">
-            Tap any value to fix OCR misreads — all 4 layers recalculate live
+          <p className="text-[10px] sm:text-[11px] text-[#6E6E73] sm:mt-0.5">
+            Tap any cell to edit
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-1.5 sm:gap-2">
           {/* Search (16px font to prevent iOS Safari zoom) */}
           <div className="relative flex-1 sm:flex-initial">
-            <Search className="w-4 h-4 text-[#86868B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#86868B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search code or draw..."
-              className="w-full sm:w-52 min-h-[44px] pl-9 pr-3 py-2 text-base bg-[#F5F5F7]/70 border border-black/[0.08] rounded-xl text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:bg-white focus:border-black/25"
+              className="w-full sm:w-52 h-9 sm:min-h-[44px] pl-8 pr-2.5 py-1 text-base bg-[#F5F5F7]/70 border border-black/[0.08] rounded-lg sm:rounded-xl text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:bg-white focus:border-black/25"
             />
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
             {audit.layer1.applicable && (
-              <div className="flex items-center gap-1 p-1 bg-[#E8E8ED]/80 rounded-xl border border-black/[0.05]">
+              <div className="flex items-center gap-0.5 p-0.5 bg-[#E8E8ED]/80 rounded-lg sm:rounded-xl border border-black/[0.05]">
                 <button
                   type="button"
                   onClick={() => setFilterMode('all')}
-                  className={`min-h-[44px] px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-8 sm:min-h-[38px] px-2.5 py-1 text-[11px] sm:text-[12px] font-medium rounded-md sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     filterMode === 'all'
                       ? 'bg-white text-[#1D1D1F] shadow-xs'
                       : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -603,7 +610,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                 <button
                   type="button"
                   onClick={() => setFilterMode('mismatches')}
-                  className={`min-h-[44px] px-3 py-1.5 text-[12px] font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                  className={`h-8 sm:min-h-[38px] px-2.5 py-1 text-[11px] sm:text-[12px] font-medium rounded-md sm:rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     filterMode === 'mismatches'
                       ? 'bg-white text-red-700 shadow-xs'
                       : 'text-[#6E6E73] hover:text-[#1D1D1F]'
@@ -617,28 +624,28 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
             <button
               type="button"
               onClick={onAddRow}
-              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 sm:min-h-[44px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-lg sm:rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-3.5 h-3.5" />
               Add Row
             </button>
 
             <button
               type="button"
               onClick={handleExportCsv}
-              className="min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="h-9 sm:min-h-[44px] inline-flex items-center justify-center gap-1 px-2.5 sm:px-3.5 py-1 text-[11px] sm:text-[12px] font-medium text-[#1D1D1F] bg-white border border-black/[0.08] rounded-lg sm:rounded-xl hover:bg-[#F5F5F7] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Download className="w-4 h-4" />
+              <Download className="w-3.5 h-3.5" />
               CSV
             </button>
           </div>
         </div>
       </div>
 
-      {/* MOBILE (< 640px): Compact Ledger Cards */}
+      {/* MOBILE (< 640px): Compact 2-Line Ledger Rows */}
       <div className="sm:hidden">
         {filteredRows.length === 0 ? (
-          <div className="px-4 py-10 text-center text-[12px] text-[#86868B]">
+          <div className="px-3 py-8 text-center text-[12px] text-[#86868B]">
             {filterMode === 'mismatches'
               ? 'No mismatched rows found.'
               : 'No rows match your current search filter.'}
@@ -658,7 +665,7 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
 
             return (
               <div key={group.sessionName}>
-                <div className="bg-[#F5F5F7] px-4 py-2 border-y border-black/[0.06] text-[12px] font-semibold text-[#1D1D1F]">
+                <div className="bg-[#F5F5F7] px-2.5 py-1.5 border-y border-black/[0.06] text-[11px] font-semibold text-[#1D1D1F]">
                   {group.sessionName}
                 </div>
 
@@ -666,35 +673,35 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
 
                 {sessionAudit && (
                   <div
-                    className={`p-3.5 border-b border-black/[0.08] space-y-2 ${
+                    className={`p-2.5 border-b border-black/[0.08] space-y-1.5 ${
                       sessionAudit.passed ? 'bg-[#F5F5F7]/60' : 'bg-red-50/80'
                     }`}
                   >
-                    <div className="flex items-center justify-between text-[12px]">
+                    <div className="flex items-center justify-between text-[11px]">
                       <span className="font-semibold text-[#1D1D1F]">
                         Total · {group.sessionName}
                       </span>
                       {sessionAudit.passed ? (
                         <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold text-[11px]">
-                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <CheckCircle2 className="w-3 h-3" />
                           Verified
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-red-700 font-semibold text-[11px]">
-                          <AlertTriangle className="w-3.5 h-3.5" />
+                          <AlertTriangle className="w-3 h-3" />
                           Mismatch
                         </span>
                       )}
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2">
-                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
-                        <span className="text-[10px] text-[#6E6E73]">2D Sales</span>
+                    <div className="grid grid-cols-4 gap-1 text-right">
+                      <div className="bg-white rounded-lg px-1.5 py-1 border border-black/[0.06]">
+                        <span className="block text-[9px] text-[#6E6E73]">2D Sale</span>
                         {sessionObj ? (
                           <EditableCell
                             value={sessionObj.printedSales2d}
                             isNumeric
-                            compactTouch
+                            dense
                             align="right"
                             ariaLabel={`${group.sessionName} printed 2D sales total`}
                             onCommit={(val) =>
@@ -709,13 +716,13 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
-                        <span className="text-[10px] text-[#6E6E73]">3D Sales</span>
+                      <div className="bg-white rounded-lg px-1.5 py-1 border border-black/[0.06]">
+                        <span className="block text-[9px] text-[#6E6E73]">3D Sale</span>
                         {sessionObj ? (
                           <EditableCell
                             value={sessionObj.printedSales3d}
                             isNumeric
-                            compactTouch
+                            dense
                             align="right"
                             ariaLabel={`${group.sessionName} printed 3D sales total`}
                             onCommit={(val) =>
@@ -730,14 +737,14 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
-                        <span className="text-[10px] text-red-700">2D Win</span>
+                      <div className="bg-white rounded-lg px-1.5 py-1 border border-black/[0.06]">
+                        <span className="block text-[9px] text-red-700">2D Win</span>
                         {sessionObj ? (
                           <EditableCell
                             value={sessionObj.printedWin2d}
                             isNumeric
                             isRed
-                            compactTouch
+                            dense
                             align="right"
                             ariaLabel={`${group.sessionName} printed 2D win total`}
                             onCommit={(val) =>
@@ -752,14 +759,14 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="bg-white rounded-xl px-2.5 py-1 flex items-center justify-between gap-2 border border-black/[0.06]">
-                        <span className="text-[10px] text-red-700">3D Win</span>
+                      <div className="bg-white rounded-lg px-1.5 py-1 border border-black/[0.06]">
+                        <span className="block text-[9px] text-red-700">3D Win</span>
                         {sessionObj ? (
                           <EditableCell
                             value={sessionObj.printedWin3d}
                             isNumeric
                             isRed
-                            compactTouch
+                            dense
                             align="right"
                             ariaLabel={`${group.sessionName} printed 3D win total`}
                             onCommit={(val) =>
@@ -785,33 +792,33 @@ export const EditableLedger: React.FC<EditableLedgerProps> = ({
         )}
 
         {/* Mobile Computed Totals Footer */}
-        <div className="bg-[#F5F5F7] border-t border-black/[0.08] p-4 space-y-2">
+        <div className="bg-[#F5F5F7] border-t border-black/[0.08] p-2.5 space-y-1">
           <div className="text-[11px] font-semibold text-[#1D1D1F]">
-            Computed Column Totals ({report.rows.length} rows)
+            Computed Totals ({report.rows.length} rows)
           </div>
-          <div className="grid grid-cols-2 gap-2 text-[11px]">
-            <div className="flex items-center justify-between">
-              <span className="text-[#6E6E73]">2D Sales</span>
+          <div className="grid grid-cols-4 gap-1 text-right text-[11px]">
+            <div>
+              <span className="block text-[9px] text-[#6E6E73]">2D Sale</span>
               <span className="font-mono-tabular font-semibold text-[#1D1D1F]">
-                {formatRiel(audit.layer2.computedTotals.sales2d)}
+                {formatPlainNumber(audit.layer2.computedTotals.sales2d)}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-[#6E6E73]">3D Sales</span>
+            <div>
+              <span className="block text-[9px] text-[#6E6E73]">3D Sale</span>
               <span className="font-mono-tabular font-semibold text-[#1D1D1F]">
-                {formatRiel(audit.layer2.computedTotals.sales3d)}
+                {formatPlainNumber(audit.layer2.computedTotals.sales3d)}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-red-700">2D Win</span>
+            <div>
+              <span className="block text-[9px] text-red-700">2D Win</span>
               <span className="font-mono-tabular font-semibold text-red-700">
-                {formatRiel(audit.layer2.computedTotals.win2d)}
+                {formatPlainNumber(audit.layer2.computedTotals.win2d)}
               </span>
             </div>
-            <div className="flex items-center justify-between">
-              <span className="text-red-700">3D Win</span>
+            <div>
+              <span className="block text-[9px] text-red-700">3D Win</span>
               <span className="font-mono-tabular font-semibold text-red-700">
-                {formatRiel(audit.layer2.computedTotals.win3d)}
+                {formatPlainNumber(audit.layer2.computedTotals.win3d)}
               </span>
             </div>
           </div>

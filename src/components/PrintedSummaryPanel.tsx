@@ -93,13 +93,13 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
   const { printedSummary, format } = report;
 
   return (
-    <section className="bg-white border border-black/[0.07] rounded-2xl overflow-hidden">
-      <div className="px-4 py-3 border-b border-black/[0.06] flex items-center justify-between gap-4">
+    <section className="bg-white border border-black/[0.07] rounded-xl sm:rounded-2xl overflow-hidden">
+      <div className="px-2.5 py-2 sm:px-4 sm:py-3 border-b border-black/[0.06] flex items-center justify-between gap-2">
         <div>
-          <h2 className="text-[13px] font-semibold text-[#1D1D1F]">
+          <h2 className="text-[12px] sm:text-[13px] font-semibold text-[#1D1D1F]">
             Printed Summary Block
           </h2>
-          <p className="text-[11px] text-[#6E6E73] mt-0.5">
+          <p className="text-[10px] sm:text-[11px] text-[#6E6E73] sm:mt-0.5">
             Tap any printed value to fix an OCR misread
           </p>
         </div>
@@ -107,10 +107,10 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
 
       {format === 'FORMAT_A' ? (
         <>
-          {/* Mobile (< 640px): Stacked 2-column summary blocks */}
+          {/* Mobile (< 640px): Compact 2-column summary blocks */}
           <div className="sm:hidden divide-y divide-black/[0.06]">
             {/* Grand Totals */}
-            <div className="p-4 space-y-2">
+            <div className="p-2.5 space-y-1.5">
               <div className="text-[11px] font-semibold text-[#6E6E73]">
                 ប្រាក់សរុប (Printed Grand Totals)
               </div>
@@ -165,7 +165,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
 
             {/* Calculated Net & Payouts */}
-            <div className="p-4 space-y-2">
+            <div className="p-2.5 space-y-1.5">
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-semibold text-[#6E6E73]">Calculated Net & Payouts</span>
                 <span className="font-mono-tabular text-[#86868B]">
@@ -224,7 +224,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
 
             {/* Adjustments & Balances */}
             <div className="divide-y divide-black/[0.05] text-[12px]">
-              <div className="px-4 py-2 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="font-medium text-[#1D1D1F]">នៅសល់ · Total Net Sales</div>
                   <div className="text-[10px] text-[#6E6E73]">Net 2D + Net 3D</div>
@@ -240,7 +240,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 />
               </div>
 
-              <div className="px-4 py-2 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="font-medium text-red-700">Total Payout</div>
                   <div className="text-[10px] text-[#6E6E73]">2D Payout + 3D Payout</div>
@@ -257,7 +257,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 />
               </div>
 
-              <div className="px-4 py-2 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="font-medium text-[#1D1D1F]">សមតុល្យសរុប</div>
                   <div className="text-[10px] text-[#6E6E73]">Gross Balance</div>
@@ -270,7 +270,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 />
               </div>
 
-              <div className="px-4 py-2 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[#6E6E73]">លុយចាស់</div>
                   <div className="text-[10px] text-[#86868B]">Old Balance</div>
@@ -282,7 +282,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 />
               </div>
 
-              <div className="px-4 py-2 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-1.5 flex items-center justify-between gap-2">
                 <div>
                   <div className="text-[#6E6E73]">លុយខុស</div>
                   <div className="text-[10px] text-[#86868B]">Error Adjustment</div>
@@ -294,7 +294,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
                 />
               </div>
 
-              <div className="px-4 py-2.5 flex items-center justify-between gap-2 bg-[#F5F5F7]">
+              <div className="px-2.5 py-2 flex items-center justify-between gap-2 bg-[#F5F5F7]">
                 <div>
                   <div className="font-semibold text-[#1D1D1F]">នៅសល់ចុងក្រោយ</div>
                   <div className="text-[10px] text-[#6E6E73]">Final Net Balance</div>
@@ -503,7 +503,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
       ) : (
         <div className="divide-y divide-black/[0.05] text-[12px]">
           {/* 4-row Format B / Format C Summary Block */}
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2.5 sm:px-4 py-1">
             <div className="text-left flex items-center gap-1 min-w-0">
               <span className="text-[#6E6E73] text-[11px] shrink-0">2លេខ:</span>
               <InlineSummaryAmount
@@ -526,7 +526,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2.5 sm:px-4 py-1">
             <div className="text-left flex items-center gap-1 min-w-0">
               <span className="text-[#6E6E73] text-[11px] shrink-0">3លេខ:</span>
               <InlineSummaryAmount
@@ -549,7 +549,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2.5 sm:px-4 py-1">
             <div className="text-left flex items-center gap-1 min-w-0">
               <span className="text-red-700 text-[11px] shrink-0">2D Win:</span>
               <InlineSummaryAmount
@@ -575,7 +575,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-1.5">
+          <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5 px-2.5 sm:px-4 py-1">
             <div className="text-left flex items-center gap-1 min-w-0">
               <span className="text-red-700 text-[11px] shrink-0">3D Win:</span>
               <InlineSummaryAmount
@@ -601,7 +601,7 @@ export const PrintedSummaryPanel: React.FC<PrintedSummaryPanelProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-4 py-2 bg-[#F5F5F7] text-[#1D1D1F] border-t border-black/[0.08]">
+          <div className="flex items-center justify-between px-2.5 sm:px-4 py-1.5 sm:py-2 bg-[#F5F5F7] text-[#1D1D1F] border-t border-black/[0.08]">
             <div>
               <span className="font-semibold block">Printed Final Net Balance</span>
               <span className="text-[10px] text-[#6E6E73]">នៅសល់ចុងក្រោយ</span>
