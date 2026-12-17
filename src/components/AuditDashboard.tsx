@@ -54,7 +54,7 @@ export const AuditDashboard: React.FC<AuditDashboardProps> = ({
             </div>
             <div className="min-w-0">
               <h1 className="text-[12px] sm:text-[13px] font-bold tracking-tight truncate">
-                {audit.allVerified ? 'VERIFIED · 0៛ DIFF' : 'DISCREPANCY DETECTED'}
+                {audit.allVerified ? 'VERIFIED · EXACT MATCH' : 'DISCREPANCY DETECTED'}
               </h1>
               <p className="text-[11px] text-white/85 truncate">
                 {audit.allVerified
